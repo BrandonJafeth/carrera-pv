@@ -2,7 +2,7 @@
 import Eyebrow from '../ui/Eyebrow.astro'
 
 interface Props {
-  eyebrow: string
+  eyebrow?: string
   heading: string
   subtext?: string
   breadcrumb?: { label: string; href?: string }[]
@@ -35,7 +35,7 @@ const { eyebrow, heading, subtext, breadcrumb } = Astro.props
       </nav>
     )
   }
-  <div class="hero-in" style="--d:.05s"><Eyebrow text={eyebrow} tone="gold" /></div>
+  {eyebrow && <div class="hero-in" style="--d:.05s"><Eyebrow text={eyebrow} tone="gold" /></div>}
   <h1
     id="page-title"
     class="hero-in mx-auto mt-5 max-w-5xl font-heading text-[clamp(3rem,9vw,6rem)] font-bold uppercase leading-[0.92] text-cream"

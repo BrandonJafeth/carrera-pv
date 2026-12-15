@@ -23,10 +23,11 @@ const silhouette = routeSilhouette(data, 400, 300, 30)
 const gpxPublic = fs.existsSync(path.join(process.cwd(), 'public', site.route.gpx))
 
 const fmt = (n: number, d = 1) => n.toLocaleString('es-CR', { maximumFractionDigits: d, minimumFractionDigits: d })
+const distLabel = site.route.provisional ? 'Tramo trazado' : 'Distancia'
 const chips =
   variant === 'full'
     ? [
-        { label: 'Distancia', value: `${fmt(data.stats.distanceKm)} km` },
+        { label: distLabel, value: `${fmt(data.stats.distanceKm)} km` },
         { label: 'Desnivel +', value: `${data.stats.gain} m` },
         { label: 'Altura máx.', value: `${data.stats.maxEle} m` },
         { label: 'Altura mín.', value: `${data.stats.minEle} m` },
@@ -34,7 +35,7 @@ const chips =
         { label: 'Nivel', value: site.route.level },
       ]
     : [
-        { label: 'Distancia', value: `${fmt(data.stats.distanceKm)} km` },
+        { label: distLabel, value: `${fmt(data.stats.distanceKm)} km` },
         { label: 'Desnivel +', value: `${data.stats.gain} m` },
         { label: 'Tipo', value: 'Carrera y caminata' },
       ]
@@ -49,7 +50,7 @@ const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${startLngLa
 
 const poiStyle: Record<PoiType, { icon: string; cls: string }> = {
   salida: { icon: 'flag', cls: 'bg-forest text-cream' },
-  meta: { icon: 'flag', cls: 'bg-forest text-cream' },
+  meta: { icon: 'flag', cls: 'bg-accent text-cream' },
   hidratacion: { icon: 'droplet', cls: 'bg-accent-2 text-cream' },
   asistencia: { icon: 'life-buoy', cls: 'bg-olive text-cream' },
   desayuno: { icon: 'coffee', cls: 'bg-accent text-cream' },
@@ -75,6 +76,7 @@ const clientData = {
   kmMarks: data.kmMarks,
   start: data.start,
   end: data.end,
+  totalKm: Math.round(data.stats.distanceKm * 10) / 10,
   profile: showProfile ? data.profile : [],
   pois: pois.map((p) => ({ ...p, typeLabel: poiLabels[p.type], icon: poiStyle[p.type] })),
   variant,
@@ -95,6 +97,18 @@ const clientData = {
       ))
     }
   </ul>
+  {
+    site.route.provisional && (
+      <p class="mx-auto mb-5 flex max-w-2xl items-start gap-3 rounded-2xl border border-dashed border-olive/45 px-4 py-3 text-left text-sm leading-relaxed text-foreground/80 sm:items-center">
+        <Icon name="signpost" class="mt-0.5 size-5 shrink-0 text-accent-ink sm:mt-0" />
+        <span>
+          <strong class="font-semibold text-foreground">Trazado provisional.</strong> Es un tramo de referencia de
+          {` ${fmt(data.stats.distanceKm)} km`} entre la salida y la llegada; el recorrido oficial de 7 km se publica
+          pronto.
+        </span>
+      </p>
+    )
+  }
 
   <div
     class:list={[
@@ -240,6 +254,7 @@ const clientData = {
     kmMarks: { km: number; lngLat: [number, number] }[]
     start: [number, number]
     end: [number, number]
+    totalKm: number
     profile: { d: number; ele: number; lng: number; lat: number }[]
     pois: {
       id: string
@@ -280,6 +295,9 @@ const clientData = {
   }
 
   const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  /** Margen del encuadre: espacio para los controles (derecha) y la atribución (abajo). */
+  const fitPad = () =>
+    window.innerWidth < 640 ? { top: 56, right: 64, bottom: 56, left: 40 } : { top: 72, right: 96, bottom: 72, left: 72 }
 
   function hasWebGL() {
     try {
@@ -329,7 +347,7 @@ const clientData = {
       container: canvas,
       style: STYLE,
       bounds: data.bounds,
-      fitBoundsOptions: { padding: 48 },
+      fitBoundsOptions: { padding: fitPad() },
       cooperativeGestures: true,
       attributionControl: false,
       maxZoom: 18,
@@ -348,7 +366,7 @@ const clientData = {
     map.addControl(new ScaleControl({ unit: 'metric' }), 'bottom-left')
 
     const fit = () =>
-      map.fitBounds(data.bounds, { padding: 48, duration: reduceMotion() ? 0 : 900 })
+      map.fitBounds(data.bounds, { padding: fitPad(), duration: reduceMotion() ? 0 : 900 })
 
     // Botón propio "Recentrar" dentro del mapa
     const recenterCtrl = {
@@ -484,10 +502,17 @@ const clientData = {
       tpl.content.querySelector(`[data-icon="${type}"]`)?.innerHTML ?? ''
 
     const popups: Record<string, { popup: Popup; marker: Marker }> = {}
+    // Ruta de ida (no circuito): marcar también la llegada
+    const [sx0, sy0] = data.start
+    const [ex0, ey0] = data.end
+    const isLoop = Math.hypot((ex0 - sx0) * Math.cos((sy0 * Math.PI) / 180), ey0 - sy0) * 111 < 0.15
     const poiList = data.pois.length
       ? data.pois
       : [
           { id: '_start', type: 'salida', name: 'Salida', km: 0, lngLat: data.start, description: '', typeLabel: 'Salida', icon: { icon: 'flag', cls: 'bg-forest text-cream' } },
+          ...(isLoop
+            ? []
+            : [{ id: '_end', type: 'meta', name: 'Llegada', km: data.totalKm, lngLat: data.end, description: '', typeLabel: 'Llegada', icon: { icon: 'flag', cls: 'bg-accent text-cream' } }]),
         ]
     for (const p of poiList) {
       const el = document.createElement('button')

@@ -3,7 +3,7 @@ import Icon from '../ui/Icon.astro'
 import Eyebrow from '../ui/Eyebrow.astro'
 
 interface Props {
-  eyebrow: string
+  eyebrow?: string
   heading: string
   subtext: string
   primary: { label: string; href: string }
@@ -19,7 +19,7 @@ const { eyebrow, heading, subtext, primary, secondary } = Astro.props
     <path d="M-10 150 C 140 110, 300 160, 460 128 S 700 70, 1010 120" stroke="hsl(194 70% 45% / .3)" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
   </svg>
   <div class="reveal mx-auto max-w-4xl">
-    <Eyebrow text={eyebrow} tone="gold" />
+    {eyebrow && <Eyebrow text={eyebrow} tone="gold" />}
     <h2
       id="cta-title"
       class="mt-5 font-heading text-[clamp(3rem,8vw,6rem)] font-bold uppercase leading-[0.92] text-cream"

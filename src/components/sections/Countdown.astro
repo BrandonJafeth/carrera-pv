@@ -20,6 +20,7 @@ const units = [
   style={style}
   data-countdown
   data-start={site.event.startISO}
+  data-closing={site.event.closingISO}
   data-raceday-end={site.event.raceDayEndISO}
 >
   <div class="grid grid-cols-4 gap-2 sm:gap-3" data-cd-boxes aria-hidden="true">
@@ -43,7 +44,16 @@ const units = [
 
   <div class="hidden text-center" data-cd-today>
     <p class="font-heading text-[clamp(1.75rem,5vw,2.75rem)] font-bold uppercase tracking-wide text-accent">
-      ¡Hoy es la carrera!
+      ¡Ya salieron!
+    </p>
+    <p class="mt-1 text-[0.95rem] text-cream/85">Hay gente en la ruta. La meta está abierta hasta las 12:00 m. d.</p>
+  </div>
+  <div class="hidden text-center" data-cd-closing>
+    <p class="font-heading text-[clamp(1.75rem,5vw,2.75rem)] font-bold uppercase tracking-wide text-accent">
+      Últimos kilómetros
+    </p>
+    <p class="mt-1 text-[0.95rem] text-cream/85">
+      La meta cierra en <span class="font-semibold tabular-nums text-cream" data-cd-close-min>60 min</span>. ¡A recibir a los que vienen llegando!
     </p>
   </div>
   <div class="hidden text-center" data-cd-after>
@@ -65,6 +75,13 @@ const units = [
     document.querySelectorAll<HTMLElement>('[data-countdown]').forEach((root) => {
       const start = new Date(root.dataset.start!).getTime()
       const dayEnd = new Date(root.dataset.racedayEnd!).getTime()
+      const closing = new Date(root.dataset.closing!).getTime()
+      const show = (which: 'today' | 'closing' | 'after') => {
+        ;(['today', 'closing', 'after'] as const).forEach((k) =>
+          root.querySelector(`[data-cd-${k}]`)!.classList.toggle('hidden', k !== which),
+        )
+      }
+      const closeMin = root.querySelector<HTMLElement>('[data-cd-close-min]')!
       const boxes = root.querySelector<HTMLElement>('[data-cd-boxes]')!
       const sr = root.querySelector<HTMLElement>('[data-cd-sr]')!
       const els = Object.fromEntries(
@@ -77,10 +94,16 @@ const units = [
         const now = Date.now()
         if (now >= start) {
           boxes.classList.add('hidden')
-          const today = now < dayEnd
-          root.querySelector('[data-cd-today]')!.classList.toggle('hidden', !today)
-          root.querySelector('[data-cd-after]')!.classList.toggle('hidden', today)
-          return false
+          if (now >= dayEnd) {
+            show('after')
+            return false
+          }
+          if (now >= closing) {
+            show('closing')
+            const min = Math.max(1, Math.ceil((dayEnd - now) / 60000))
+            closeMin.textContent = `${min} min`
+          } else show('today')
+          return true // sigue corriendo durante el día de la carrera
         }
         let t = Math.floor((start - now) / 1000)
         const d = Math.floor(t / 86400)

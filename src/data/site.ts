@@ -37,18 +37,21 @@ export const site = {
     alt: 'Grupo de corredores y caminantes de la edición anterior posando bajo el arco inflable de salida, sobre la gramilla y con árboles de fondo',
     credit: 'Foto: Obregon Photo',
   },
-  // TODO: reemplazar por arte final de 1200×630
+  /** Open Graph: la foto del hero recortada a 1200×630. */
   get ogImage() {
-    return cld(this.logo, 'c_pad,b_rgb:F8F5E7,w_1200,h_630,f_jpg,q_auto')
+    return cld(this.heroImage.src, 'c_fill,g_auto,w_1200,h_630,f_jpg,q_auto')
   },
 
   event: {
     distance: '7 KM',
     distanceKm: 7,
     startISO: '2026-12-27T07:00:00-06:00',
-    endISO: '2026-12-27T11:00:00-06:00', // TODO: confirmar hora de cierre con el organizador
-    /** Ventana "¡Hoy es la carrera!" */
+    /** El evento termina entre las 11:00 a. m. y las 12:00 m. d. (cierre de meta). */
+    endISO: '2026-12-27T12:00:00-06:00',
+    /** Desde aquí el contador anuncia el cierre de meta. */
+    closingISO: '2026-12-27T11:00:00-06:00',
     raceDayEndISO: '2026-12-27T12:00:00-06:00',
+    finishWindow: 'Cierre de meta entre 11:00 a. m. y 12:00 m. d.',
     dateLong: 'DOMINGO 27 DE DICIEMBRE 2026 · 7:00 AM',
     dayShort: '27 DIC',
     dayLabel: 'Domingo',
@@ -57,10 +60,14 @@ export const site = {
     place: 'Pueblo Viejo, Nicoya',
     region: 'Guanacaste',
     country: 'CR',
-    // TODO: punto exacto de salida (lat, lng) — usado en JSON-LD y en "Abrir salida en Google Maps"
-    start: null as null | { lat: number; lng: number; label: string },
+    // Salida provisional (Google Maps del organizador). TODO: confirmar punto exacto.
+    start: { lat: 10.1256042, lng: -85.328338, label: 'Salida (provisional)' } as null | {
+      lat: number
+      lng: number
+      label: string
+    },
     ics: '/pueblo-viejo-2026.ics',
-    organizer: 'Carrera y Caminata Pueblo Viejo', // TODO: nombre real del comité organizador
+    organizer: 'Ronald Acosta',
   },
 
   prices: {
@@ -110,9 +117,14 @@ export const site = {
      * Activar cuando exista el GPX real en src/data/route/ (ver README).
      * Para probar el mapa con la ruta sintética: `ROUTE_DEMO=1 npm run dev` (nunca en producción).
      */
-    ready: false || ROUTE_DEMO,
+    ready: true,
     gpx: ROUTE_DEMO ? '_ejemplo.gpx' : 'ruta-pueblo-viejo.gpx',
     demo: ROUTE_DEMO,
+    /**
+     * Trazado provisional: tramo de referencia del organizador (Google Maps, a pie, ~1,6 km),
+     * no el recorrido oficial de 7 km. Poner en false cuando llegue el GPX oficial.
+     */
+    provisional: !ROUTE_DEMO,
     terrain: 'Por confirmar', // TODO: ej. "calle lastreada y asfalto"
     level: 'Apto para todo nivel',
   },

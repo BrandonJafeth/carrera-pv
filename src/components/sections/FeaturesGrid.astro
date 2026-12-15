@@ -11,7 +11,7 @@ interface Props {
   eyebrow?: string
   heading: string
   items: Feature[]
-  layout?: 'wrap' | 'grid3'
+  layout?: 'wrap' | 'grid3' | 'signs'
   class?: string
   id?: string
 }
@@ -21,6 +21,20 @@ const tones = ['bg-forest text-cream', 'bg-accent text-cream', 'bg-accent-2 text
 
 <section class:list={['px-5 py-24 sm:px-8 md:py-32', cls]} aria-labelledby={id}>
   <SectionHeader eyebrow={eyebrow} heading={heading} id={id} />
+  {
+    layout === 'signs' ? (
+      <ul class="signs mx-auto mt-14 grid max-w-6xl gap-x-14 md:grid-cols-2 lg:grid-cols-3">
+        {items.map((f, i) => (
+          <li class="reveal sign" style={`--d:${(i % 3) * 0.08}s`}>
+            <Icon name={f.icon} class="size-7 text-accent-ink" />
+            <div>
+              <h3 class="font-heading text-[1.35rem] font-semibold uppercase leading-tight tracking-wide">{f.title}</h3>
+              <p class="mt-1.5 text-[0.95rem] leading-relaxed text-foreground/75">{f.text}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    ) : (
   <ul
     class:list={[
       'mx-auto mt-14 max-w-6xl gap-3 sm:gap-5',
@@ -64,4 +78,18 @@ const tones = ['bg-forest text-cream', 'bg-accent text-cream', 'bg-accent-2 text
       ))
     }
   </ul>
+    )
+  }
 </section>
+
+<style>
+  /* Reglas como señales a lo largo del sendero: sin tarjetas, separadas por un tramo punteado */
+  .sign {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1.1rem;
+    align-items: start;
+    padding: 1.6rem 0 1.7rem;
+    background: radial-gradient(circle, hsl(80 27% 32% / 0.4) 1.6px, transparent 2px) 0 0 / 11px 4px repeat-x;
+  }
+</style>

@@ -31,7 +31,10 @@ const faq = [
     q: '¿Qué incluye el paquete?',
     a: 'Número, ruta marcada, puestos de hidratación, puestos de asistencia, fotografía, medalla y desayuno gratis. El paquete con camiseta incluye además la camiseta oficial.',
   },
-  { q: '¿A qué hora es la salida?', a: 'El domingo 27 de diciembre de 2026 a las 7:00 a. m.' },
+  {
+    q: '¿A qué hora es la salida?',
+    a: 'El domingo 27 de diciembre de 2026 a las 7:00 a. m. La meta cierra entre las 11:00 a. m. y las 12:00 m. d.: hay tiempo de sobra para caminar los 7 km.',
+  },
   { q: '¿A quién le pregunto si tengo dudas?', a: `A ${c1.name} (${c1.phone}) o a ${c2.name} (${c2.phone}).` },
   // TODO: hora de entrega de paquetes, punto exacto de salida, edad mínima, qué pasa si llueve, mascotas.
 ]
@@ -69,7 +72,7 @@ const jsonLd = {
     availability: 'https://schema.org/InStock',
     url: new URL('/inscribete', site.url).toString(),
   })),
-  organizer: { '@type': 'Organization', name: site.event.organizer, url: site.url },
+  organizer: { '@type': 'Person', name: site.event.organizer },
 }
 
 const media = (i: number) => ({ src: gallery[i].src, alt: gallery[i].alt, width: gallery[i].width, height: gallery[i].height })

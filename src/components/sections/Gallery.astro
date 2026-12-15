@@ -1,6 +1,6 @@
 ---
 import { gallery, editions, type GalleryItem } from '../../data/gallery'
-import { cld } from '../../data/site'
+import { cld, site } from '../../data/site'
 import Icon from '../ui/Icon.astro'
 
 interface Props {
@@ -13,8 +13,14 @@ interface Props {
 const { preview = false, limit, filters = false, id = 'galeria' } = Astro.props
 let items: GalleryItem[] = preview ? gallery.filter((g) => g.home) : gallery
 if (limit) items = items.slice(0, limit)
-const presentEditions = [...new Set(gallery.map((g) => g.edition))]
-const showFilters = filters && presentEditions.length > 1
+const showFilters = filters && !preview
+const count = (e: GalleryItem['edition']) => gallery.filter((g) => g.edition === e).length
+// Pestaña inicial: la edición más reciente que ya tenga fotos
+const activeEd = [...editions].reverse().find((e) => count(e.id) > 0)?.id ?? editions[0].id
+const emptyEds = editions.filter((e) => count(e.id) === 0)
+const daysLeft = Math.max(0, Math.ceil((new Date(site.event.startISO).getTime() - Date.now()) / 86400000))
+// Marcos vacíos de la hoja de contactos (proporciones de las fotos reales)
+const ghostRatios = [1.5, 0.667, 1.5, 1.46, 1.5, 0.667, 1.5, 1.5]
 
 const thumb = (src: string, w: number) => cld(src, `f_auto,q_auto,c_limit,w_${w}`)
 const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) : it.src)
@@ -23,26 +29,79 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
 <div data-gallery={id}>
   {
     showFilters && (
-      <div class="mb-8 flex flex-wrap justify-center gap-2" role="group" aria-label="Filtrar por edición">
-        <button type="button" class="chip is-active" data-filter="all" aria-pressed="true">
-          Todas
-        </button>
-        {presentEditions.map((e) => (
-          <button type="button" class="chip" data-filter={e} aria-pressed="false">
-            {editions[e]}
-          </button>
+      <div class="year-tabs" role="tablist" aria-label="Edición">
+        {editions.map((e, i) => (
+          <>
+            {i > 0 && <span class="year-trail" aria-hidden="true" />}
+            <button
+              type="button"
+              role="tab"
+              id={`tab-${id}-${e.id}`}
+              aria-selected={e.id === activeEd ? 'true' : 'false'}
+              aria-controls={`panel-${id}`}
+              tabindex={e.id === activeEd ? 0 : -1}
+              class="year-tab"
+              data-year={e.id}
+            >
+              <span class="year-num">{e.id}</span>
+              <span class="year-meta">
+                <span>{e.note}</span>
+                <span class="year-meta-sep" aria-hidden="true"> · </span>
+                <span>{count(e.id) ? `${count(e.id)} fotos` : 'Próximamente'}</span>
+              </span>
+              <svg class="year-mark" viewBox="0 0 120 10" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M2 6 C 25 1, 45 9, 62 5 S 100 2, 118 6" />
+              </svg>
+            </button>
+          </>
         ))}
       </div>
     )
   }
 
-  <ul class="jg" aria-label="Fotos">
+  <div id={`panel-${id}`} role={showFilters ? 'tabpanel' : undefined} aria-labelledby={showFilters ? `tab-${id}-${activeEd}` : undefined} data-panel>
+  {
+    showFilters &&
+      emptyEds.map((e) => (
+        <div class="wait" data-empty-for={e.id} hidden={e.id !== activeEd} data-start={site.event.startISO}>
+          <div class="wait-copy">
+            <p class="wait-count">
+              <span class="tabular-nums" data-wait-days>{daysLeft}</span>
+              <span data-wait-unit>{daysLeft === 1 ? 'día' : 'días'}</span>
+            </p>
+            <h2 class="wait-title" data-wait-title>Esperando la salida</h2>
+            <p class="wait-text" data-wait-text>
+              Las fotos de {e.id} aparecen aquí después del 27 de diciembre. Todavía nadie ha cruzado el arco: la
+              primera foto puede ser la tuya.
+            </p>
+            <div class="mt-7 flex flex-wrap items-center gap-3">
+              <a href={site.cta.href} class="btn btn-gold px-7 py-3.5 text-sm">
+                Inscríbete <Icon name="arrow-up-right" class="arrow" />
+              </a>
+              <button type="button" class="btn glass-dark-strong px-6 py-3.5 text-sm text-cream" data-goto-year={activeEd === e.id ? editions[0].id : activeEd}>
+                Ver fotos de {activeEd === e.id ? editions[0].id : activeEd}
+              </button>
+            </div>
+          </div>
+          <ul class="wait-sheet" aria-hidden="true">
+            {ghostRatios.map((r, i) => (
+              <li style={`--ar:${r};--i:${i}`}>
+                <span>{e.id.slice(2)}·{String(i + 1).padStart(2, '0')}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+  }
+
+  <ul class="jg" aria-label="Fotos" hidden={showFilters && count(activeEd) === 0}>
     {
       items.map((it, i) => (
         <li
           class="jg-item reveal"
           style={`--ar:${(it.width / it.height).toFixed(4)};--d:${(i % 6) * 0.05}s`}
           data-edition={it.edition}
+          hidden={showFilters && it.edition !== activeEd}
         >
           <button
             type="button"
@@ -78,6 +137,7 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
       ))
     }
   </ul>
+  </div>
 
   <dialog class="lightbox" data-lightbox aria-label="Galería ampliada">
     <div class="flex h-full flex-col">
@@ -135,6 +195,61 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
         const w = Math.min(2400, ow, Math.ceil((fit * dpr) / 400) * 400)
         return src.replace('/image/upload/', `/image/upload/f_auto,q_auto,c_limit,w_${w}/`)
       }
+      // Pestañas por edición
+      const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"][data-year]')]
+      const panel = root.querySelector<HTMLElement>('[data-panel]')!
+      const grid = root.querySelector<HTMLElement>('ul.jg')!
+      const selectYear = (year: string, focusTab = false) => {
+        tabs.forEach((tab) => {
+          const on = tab.dataset.year === year
+          tab.setAttribute('aria-selected', String(on))
+          tab.tabIndex = on ? 0 : -1
+          if (on) {
+            panel.setAttribute('aria-labelledby', tab.id)
+            if (focusTab) tab.focus()
+          }
+        })
+        let shown = 0
+        root.querySelectorAll<HTMLElement>('li[data-edition]').forEach((li) => {
+          li.hidden = li.dataset.edition !== year
+          if (!li.hidden) shown++
+        })
+        grid.hidden = shown === 0
+        root.querySelectorAll<HTMLElement>('[data-empty-for]').forEach((el) => (el.hidden = el.dataset.emptyFor !== year))
+      }
+      root.addEventListener(
+        'keydown',
+        (e) => {
+          const i = tabs.indexOf(e.target as HTMLButtonElement)
+          if (i < 0) return
+          let j = -1
+          if (e.key === 'ArrowRight') j = (i + 1) % tabs.length
+          else if (e.key === 'ArrowLeft') j = (i - 1 + tabs.length) % tabs.length
+          else if (e.key === 'Home') j = 0
+          else if (e.key === 'End') j = tabs.length - 1
+          if (j < 0) return
+          e.preventDefault()
+          selectYear(tabs[j].dataset.year!, true)
+        },
+        { signal },
+      )
+      // Estado de espera: días que faltan, o "revelando" después de la salida
+      root.querySelectorAll<HTMLElement>('[data-empty-for]').forEach((el) => {
+        const start = new Date(el.dataset.start!).getTime()
+        const now = Date.now()
+        const days = Math.max(0, Math.ceil((start - now) / 86400000))
+        const count = el.querySelector<HTMLElement>('.wait-count')!
+        if (now >= start) {
+          count.hidden = true
+          el.querySelector('[data-wait-title]')!.textContent = 'Revelando las fotos'
+          el.querySelector('[data-wait-text]')!.textContent =
+            `Ya se dio la salida. Estamos escogiendo y editando las fotos de ${el.dataset.emptyFor}: vuelve en unos días.`
+        } else {
+          el.querySelector('[data-wait-days]')!.textContent = String(days)
+          el.querySelector('[data-wait-unit]')!.textContent = days === 1 ? 'día' : 'días'
+        }
+      })
+
       let token = 0
       const next = dlg.querySelector<HTMLButtonElement>('[data-lb-next]')!
       let list: HTMLButtonElement[] = []
@@ -211,18 +326,8 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
         (e) => {
           const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-lb-item]')
           if (b) open(b)
-          const f = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-filter]')
-          if (f) {
-            const val = f.dataset.filter
-            root.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((c) => {
-              const on = c === f
-              c.classList.toggle('is-active', on)
-              c.setAttribute('aria-pressed', String(on))
-            })
-            root.querySelectorAll<HTMLElement>('li[data-edition]').forEach((li) => {
-              li.hidden = val !== 'all' && li.dataset.edition !== val
-            })
-          }
+          const t = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-year], [data-goto-year]')
+          if (t) selectYear(t.dataset.year ?? t.dataset.gotoYear!, !!t.dataset.gotoYear)
         },
         { signal },
       )
@@ -387,20 +492,197 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
   .lb-nav[hidden] {
     display: none;
   }
-  .chip {
-    border-radius: 9999px;
-    padding: 0.55rem 1.1rem;
-    font-size: 0.85rem;
-    font-weight: 600;
-    background: rgba(255, 253, 244, 0.7);
-    border: 1px solid hsl(80 27% 32% / 0.25);
-    color: var(--color-forest);
-    transition: background-color 0.2s, color 0.2s;
+  /* ── Pestañas por año: dos años unidos por un tramo de sendero ── */
+  .year-tabs {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: clamp(0.75rem, 3vw, 2rem);
+    margin: 0 auto 3rem;
   }
-  .chip.is-active {
-    background: var(--color-forest);
-    border-color: var(--color-forest);
+  .year-tab {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.25rem 0.5rem 1.1rem;
+    border-radius: 1rem;
+    color: var(--color-forest);
+    cursor: pointer;
+  }
+  .year-num {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: clamp(2.9rem, 13vw, 6rem);
+    line-height: 0.9;
+    letter-spacing: 0.01em;
+    font-variant-numeric: lining-nums;
+    color: transparent;
+    -webkit-text-stroke: 1.5px hsl(80 27% 32% / 0.55);
+    transition: color 0.35s var(--ease-out-expo), -webkit-text-stroke-color 0.35s;
+  }
+  .year-tab:hover .year-num {
+    -webkit-text-stroke-color: var(--color-forest);
+  }
+  .year-tab[aria-selected='true'] .year-num {
+    color: var(--color-forest);
+    -webkit-text-stroke-color: transparent;
+  }
+  .year-meta {
+    margin-top: 0.6rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: hsl(150 45% 16% / 0.62);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 0.1rem;
+    text-align: center;
+  }
+  .year-meta > span {
+    white-space: nowrap;
+  }
+  .year-mark {
+    position: absolute;
+    left: 12%;
+    right: 12%;
+    bottom: 0.1rem;
+    width: 76%;
+    height: 0.6rem;
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 3;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 140;
+    stroke-dashoffset: 140;
+    transition: stroke-dashoffset 0.6s var(--ease-out-expo);
+  }
+  .year-tab[aria-selected='true'] .year-mark {
+    stroke-dashoffset: 0;
+  }
+  .year-trail {
+    align-self: center;
+    margin-top: -1.6rem;
+    width: clamp(2.5rem, 10vw, 7rem);
+    height: 5px;
+    background: radial-gradient(circle, hsl(80 27% 32% / 0.45) 2px, transparent 2.5px) 0 50% / 12px 5px repeat-x;
+  }
+  @media (max-width: 520px) {
+    .year-meta {
+      flex-direction: column;
+      font-size: 0.62rem;
+      letter-spacing: 0.08em;
+      line-height: 1.5;
+    }
+    .year-meta-sep {
+      display: none;
+    }
+  }
+
+  /* ── 2026 sin fotos: hoja de contactos sin revelar ── */
+  .wait {
+    position: relative;
+    display: grid;
+    gap: 2.5rem;
+    overflow: hidden;
+    border-radius: 2rem;
+    padding: clamp(1.75rem, 5vw, 3.5rem);
+    background:
+      radial-gradient(120% 90% at 0% 0%, hsl(150 40% 22%) 0%, transparent 60%),
+      var(--color-forest);
     color: var(--color-cream);
+  }
+  @media (min-width: 900px) {
+    .wait {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      align-items: center;
+    }
+  }
+  .wait-count {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    line-height: 0.9;
+  }
+  .wait-count > :first-child {
+    font-size: clamp(4.5rem, 14vw, 7.5rem);
+  }
+  .wait-count > :last-child {
+    font-size: clamp(1.4rem, 3.5vw, 2rem);
+    letter-spacing: 0.04em;
+  }
+  .wait-title {
+    margin-top: 0.75rem;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: clamp(2.2rem, 6vw, 3.6rem);
+    line-height: 0.95;
+    text-wrap: balance;
+  }
+  .wait-text {
+    margin-top: 1rem;
+    max-width: 34rem;
+    font-size: 1rem;
+    line-height: 1.65;
+    color: hsl(48 54% 94% / 0.82);
+  }
+  .wait-sheet {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    --rh: 5.25rem;
+    transform: rotate(-2deg);
+    mask-image: linear-gradient(180deg, #000 55%, transparent);
+  }
+  @media (min-width: 640px) {
+    .wait-sheet {
+      --rh: 7rem;
+    }
+  }
+  .wait-sheet li {
+    position: relative;
+    flex-grow: var(--ar);
+    flex-basis: calc(var(--rh) * var(--ar));
+    aspect-ratio: var(--ar);
+    border-radius: 0.6rem;
+    border: 1.5px dashed hsl(48 54% 94% / 0.24);
+    background: linear-gradient(110deg, transparent 35%, hsl(40 49% 44% / 0.22) 50%, transparent 65%) 200% 0 / 250% 100%
+      no-repeat;
+    animation: develop 5.5s var(--ease-out-expo) infinite;
+    animation-delay: calc(var(--i) * 0.45s);
+  }
+  .wait-sheet li span {
+    position: absolute;
+    left: 0.55rem;
+    bottom: 0.4rem;
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    font-variant-numeric: tabular-nums;
+    color: hsl(48 54% 94% / 0.38);
+  }
+  @keyframes develop {
+    0%,
+    30% {
+      background-position: 200% 0;
+    }
+    60%,
+    100% {
+      background-position: -100% 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wait-sheet li {
+      animation: none;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     .lightbox[open] {

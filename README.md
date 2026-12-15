@@ -19,7 +19,7 @@ Stack: Astro 7 · Tailwind CSS 4 (`@tailwindcss/vite`, tokens en `@theme`) · Ma
 Todo el contenido factual vive en `src/data/`; las páginas no repiten datos.
 
 - `site.ts`: fecha y hora, precios, SINPE, URL del formulario, contactos, Instagram, reel, imagen del hero, estado de la ruta.
-- `gallery.ts`: fotos (URL de Cloudinary, `width`/`height` reales, `alt`, edición). `home: true` marca las 6 que salen en la portada. Las transformaciones (`f_auto,q_auto,w_…`) se agregan solas con `cld()`; pega la URL original.
+- `gallery.ts`: fotos (URL de Cloudinary, `width`/`height` reales, `alt`, `edition: '2025' | '2026'`). En `/galeria` cada año es una pestaña; mientras 2026 no tenga fotos muestra «Esperando la salida» (y «Revelando las fotos» después del 27 de diciembre). `home: true` marca las 6 que salen en la portada. Las transformaciones (`f_auto,q_auto,w_…`) se agregan solas con `cld()`; pega la URL original.
 - `packages.ts`: qué incluye cada paquete.
 - `sponsors.ts`: patrocinadores (agrega `logo` cuando existan logos).
 - `route/pois.ts`: puntos de interés del mapa (salida, hidratación, desayuno…).
@@ -27,10 +27,12 @@ Todo el contenido factual vive en `src/data/`; las páginas no repiten datos.
 
 ## Activar la ruta real
 
-Mientras `route.ready` sea `false`, `/ruta` muestra el aviso «ruta por confirmar» y el reel; MapLibre no se descarga. **No publiques la ruta de ejemplo.**
+Hoy el sitio publica un **trazado provisional** (`route.provisional: true`): el tramo de ~1,6 km que el organizador marcó en Google Maps (salida → llegada a pie, trazado con OpenStreetMap; alturas de Open-Meteo). El mapa muestra el aviso «Trazado provisional» y el chip «Tramo trazado». Con `route.ready: false`, `/ruta` vuelve al aviso «ruta por confirmar» y MapLibre no se descarga. **No publiques la ruta de ejemplo (`_ejemplo.gpx`).**
+
+Cuando llegue el recorrido oficial:
 
 1. Copia el GPX oficial a `src/data/route/ruta-pueblo-viejo.gpx` (se procesa en build) **y** a `public/ruta-pueblo-viejo.gpx` (botón de descarga).
-2. En `site.ts`: `route.ready: true`, `route.terrain`, y `event.start` con las coordenadas de salida.
+2. En `site.ts`: `route.provisional: false`, `route.terrain`, y `event.start` con las coordenadas de salida.
 3. Llena `route/pois.ts`.
 4. `npm run build` y revisa `/ruta` en móvil y escritorio.
 
@@ -55,12 +57,11 @@ Sin cobros en línea ni formulario propio: la inscripción usa el Google Form (s
 
 ## Pendientes del organizador
 
-- GPX oficial, coordenadas de salida, puntos de hidratación y desayuno.
+- GPX oficial de 7 km (hoy hay un tramo provisional), punto exacto de salida, puntos de hidratación y desayuno.
 - QR de SINPE (`Payment.astro`), probar que escanee.
 - Miniatura del reel (`site.reel.thumbnail`).
 - Logos y nombres de patrocinadores.
-- Nombre del organizador (JSON-LD), hora de cierre del evento (`event.endISO`).
 - Validar reglamento y preguntas frecuentes; confirmar el orden pago → formulario.
-- Imagen Open Graph definitiva.
+- Fotos de 2026 en `gallery.ts` después del evento.
 
 Fotos: Obregon Photo. Mapa: © OpenStreetMap contributors, OpenFreeMap.

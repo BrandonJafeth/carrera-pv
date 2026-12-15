@@ -118,8 +118,8 @@ const stats = [
           <div class:list={['flex flex-col items-center px-2', i > 0 && 'border-l border-cream/15']}>
             {s.icons && (
               <span class="order-0 mb-1.5 hidden items-center gap-0.5 text-accent sm:inline-flex" aria-hidden="true">
-                <Icon name="runner" class="size-4" />
-                <Icon name="walker" class="size-4" />
+                <Icon name="person-running" class="size-4" />
+                <Icon name="person-walking" class="size-4" />
               </span>
             )}
             <dt class="order-2 mt-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-cream/70 sm:text-xs">
@@ -132,6 +132,10 @@ const stats = [
         ))
       }
     </dl>
+    <p class="hero-in mt-5 inline-flex items-center gap-2 text-[0.8rem] font-medium text-cream/75" style="--d:1.3s">
+      <Icon name="flag" class="size-3.5 text-accent" />
+      {site.event.finishWindow}
+    </p>
   </div>
   <p class="absolute bottom-3 right-4 text-[0.7rem] text-cream/80">{img.credit}</p>
 </section>

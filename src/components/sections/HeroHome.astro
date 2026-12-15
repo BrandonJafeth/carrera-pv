@@ -108,7 +108,7 @@ const stats = [
     <a
       href={site.event.ics}
       download
-      class="hero-in mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-cream/75 underline-offset-4 hover:text-cream hover:underline"
+      class="hero-in mt-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-cream/75 underline-offset-4 hover:text-cream hover:underline"
       style="--d:1.1s"
     >
       <Icon name="calendar-plus" class="size-4" />
@@ -128,7 +128,7 @@ const stats = [
                 <Icon name="person-walking" class="size-4" />
               </span>
             )}
-            <dt class="order-2 mt-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-cream/70 sm:text-xs">
+            <dt class="order-2 mt-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-cream/75">
               {s.label}
             </dt>
             <dd class="order-1 font-heading text-2xl font-bold uppercase tracking-wide text-cream sm:text-3xl md:text-4xl">
@@ -143,7 +143,7 @@ const stats = [
       {site.event.finishWindow}
     </p>
   </div>
-  <p class="absolute bottom-3 right-4 text-[0.7rem] text-cream/80">{img.credit}</p>
+  <p class="absolute bottom-3 right-4 text-xs text-cream/80">{img.credit}</p>
 </section>
 
 <style>

@@ -37,7 +37,7 @@ const sorted = [...pois].sort((a, b) => a.km - b.km)
                 <span class="block text-sm text-foreground/70">{p.description}</span>
               </span>
               <span class="text-right">
-                <span class="block text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-olive">{poiLabels[p.type]}</span>
+                <span class="block text-xs font-semibold uppercase tracking-[0.12em] text-olive">{poiLabels[p.type]}</span>
                 <span class="font-heading text-xl font-bold">Km {p.km.toLocaleString('es-CR')}</span>
               </span>
             </button>

@@ -21,7 +21,7 @@ const logo2x = cld(site.logo, 'f_auto,q_auto,w_240')
         alt={site.name}
         width="48"
         height="48"
-        class="size-10 drop-shadow-[0_3px_8px_rgba(10,30,20,0.25)] md:size-14"
+        class="size-11 drop-shadow-[0_3px_8px_rgba(10,30,20,0.25)] md:size-14"
         decoding="async"
       />
     </a>
@@ -53,7 +53,7 @@ const logo2x = cld(site.logo, 'f_auto,q_auto,w_240')
       <a
         href={site.cta.href}
         class:list={[
-          'btn btn-gold px-4 py-2.5 text-[0.72rem] md:px-6 md:py-3 md:text-[0.78rem]',
+          'btn btn-gold px-4 py-2.5 text-[0.75rem] md:px-6 md:py-3 md:text-[0.78rem]',
           isActive(site.cta.href) && 'ring-2 ring-cream/80 ring-offset-2 ring-offset-forest',
         ]}
         aria-current={isActive(site.cta.href) ? 'page' : undefined}
@@ -63,7 +63,7 @@ const logo2x = cld(site.logo, 'f_auto,q_auto,w_240')
       </a>
       <button
         type="button"
-        class="nav-toggle liquid-glass grid size-10 place-items-center rounded-full text-foreground md:hidden"
+        class="nav-toggle liquid-glass grid size-11 place-items-center rounded-full text-foreground md:hidden"
         aria-expanded="false"
         aria-controls="mobile-menu"
         aria-label="Abrir menú"

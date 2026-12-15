@@ -488,6 +488,29 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
+    background: hsl(148 45% 9% / 0.72);
+    box-shadow: inset 0 0 0 1px hsl(48 54% 94% / 0.28);
+    backdrop-filter: blur(6px);
+  }
+  .lb-nav:hover {
+    background: hsl(148 45% 16% / 0.9);
+  }
+  /* Celular: flechas abajo, al alcance del pulgar y sin tapar la foto */
+  @media (max-width: 767px) {
+    [data-lb-stage] {
+      padding-bottom: 4.25rem;
+    }
+    .lb-nav {
+      top: auto;
+      bottom: 0.5rem;
+      transform: none;
+    }
+    .lb-nav[data-lb-prev] {
+      left: calc(50% - 3.6rem);
+    }
+    .lb-nav[data-lb-next] {
+      right: calc(50% - 3.6rem);
+    }
   }
   .lb-nav[hidden] {
     display: none;
@@ -534,7 +557,7 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
     font-weight: 600;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: hsl(150 45% 16% / 0.62);
+    color: hsl(150 45% 16% / 0.75);
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
@@ -573,8 +596,8 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
   @media (max-width: 520px) {
     .year-meta {
       flex-direction: column;
-      font-size: 0.62rem;
-      letter-spacing: 0.08em;
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
       line-height: 1.5;
     }
     .year-meta-sep {

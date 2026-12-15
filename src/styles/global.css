@@ -176,6 +176,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  min-height: 2.75rem;
   border-radius: 9999px;
   font-family: var(--font-body);
   font-weight: 700;
@@ -320,4 +321,12 @@
   font-size: 18px;
   padding: 0 8px;
   color: var(--color-forest);
+}
+
+/* Controles del mapa: objetivo táctil de 44px (WCAG 2.5.5) en pantallas táctiles */
+@media (pointer: coarse) {
+  .maplibregl-ctrl-group button {
+    width: 44px;
+    height: 44px;
+  }
 }

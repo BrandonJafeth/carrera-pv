@@ -93,7 +93,7 @@ const clientData = {
     {
       chips.map((c, i) => (
         <div class:list={['route-stat liquid-glass', chips.length % 2 === 1 && i === chips.length - 1 && 'max-sm:col-span-2']}>
-          <dt class="text-[0.66rem] font-semibold uppercase tracking-[0.14em] text-olive">{c.label}</dt>
+          <dt class="text-xs font-semibold uppercase tracking-[0.12em] text-olive">{c.label}</dt>
           <dd class="font-heading text-lg font-bold leading-tight">{c.value}</dd>
         </div>
       ))
@@ -712,8 +712,8 @@ const clientData = {
     gap: 0.35rem;
     padding: 0.75rem 0.4rem;
     border-radius: 1rem;
-    font-size: 0.66rem;
-    letter-spacing: 0.04em;
+    font-size: 0.72rem;
+    letter-spacing: 0.03em;
   }
   .map-actions-main {
     grid-column: 1 / -1;

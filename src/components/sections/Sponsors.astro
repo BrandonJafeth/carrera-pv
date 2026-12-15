@@ -50,6 +50,7 @@ const duration = `${sponsors.length * 4}s`
                   srcset={`${logo(s, 160)} 1x, ${logo(s, 240)} 1.5x`}
                   alt={copy === 0 ? s.name : ''}
                   height="80"
+                  style={s.scale ? `--s:${s.scale}` : undefined}
                   loading="lazy"
                   decoding="async"
                 />
@@ -131,7 +132,7 @@ const duration = `${sponsors.length * 4}s`
   }
   .sponsor img {
     display: block;
-    height: clamp(3.5rem, 8vw, 5rem);
+    height: calc(clamp(3.5rem, 8vw, 5rem) * var(--s, 1));
     width: auto;
     max-width: clamp(9rem, 20vw, 13.75rem);
     object-fit: contain;

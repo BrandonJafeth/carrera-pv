@@ -9,6 +9,8 @@ export type Sponsor = {
   name: string
   logo: string
   url?: string
+  /** Ajuste óptico de altura (1 = normal) para logos muy macizos o muy delgados. */
+  scale?: number
   /**
    * Transformación de Cloudinary para que el logo quede sin fondo sobre la página:
    * `e_make_transparent:12` quita un fondo blanco liso; `r_max` recorta en círculo (logos redondos).
@@ -25,6 +27,14 @@ export const sponsors: Sponsor[] = [
   { name: 'ADI Pueblo Viejo', logo: `${CLD}/v1797354777/IMG-20261215-WA0005.jpg_xhhlqh.jpg`, fx: 'e_make_transparent:12' },
   { name: 'C.R.I. Pueblo Viejo', logo: `${CLD}/v1797354777/IMG-20261215-WA0006.jpg_fnsyeb.jpg`, fx: 'e_make_transparent:12' },
   { name: 'Jardinería Eclipse', logo: `${CLD}/v1797354777/IMG-20261215-WA0007.jpg_paoipz.jpg`, fx: 'r_max' },
+  {
+    name: 'Brandon Carrillo · Desarrollo web',
+    logo: `${CLD}/v1797357005/Monograma_tecnol%C3%B3gico_BC_blanco_cyfpwg.png`,
+    url: 'https://www.brandoncarrillo.dev/',
+    // logo blanco: se recorta el margen y se pinta verde bosque para la franja crema
+    fx: 'e_trim/e_colorize:100,co_rgb:173D29',
+    scale: 0.55,
+  },
 ]
 
 export const allies: Ally[] = [

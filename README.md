@@ -1,0 +1,66 @@
+# Carrera y Caminata Pueblo Viejo 2026
+
+Sitio estático del evento (domingo 27 de diciembre de 2026, 7:00 a. m., Pueblo Viejo, Guanacaste).
+
+Stack: Astro 7 · Tailwind CSS 4 (`@tailwindcss/vite`, tokens en `@theme`) · MapLibre GL JS (carga diferida) · sin frameworks de UI.
+
+## Comandos
+
+| Comando           | Qué hace                                         |
+| ----------------- | ------------------------------------------------ |
+| `npm install`     | Instala dependencias (Node ≥ 22.23.4)            |
+| `npm run dev`     | Servidor local en `http://localhost:4321`        |
+| `npm run check`   | Revisión de tipos (`astro check`)                |
+| `npm run build`   | `astro check` + build estático en `dist/`        |
+| `npm run preview` | Sirve `dist/` localmente                         |
+
+## Dónde se editan los datos
+
+Todo el contenido factual vive en `src/data/`; las páginas no repiten datos.
+
+- `site.ts`: fecha y hora, precios, SINPE, URL del formulario, contactos, Instagram, reel, imagen del hero, estado de la ruta.
+- `gallery.ts`: fotos (URL de Cloudinary, `width`/`height` reales, `alt`, edición). `home: true` marca las 6 que salen en la portada. Las transformaciones (`f_auto,q_auto,w_…`) se agregan solas con `cld()`; pega la URL original.
+- `packages.ts`: qué incluye cada paquete.
+- `sponsors.ts`: patrocinadores (agrega `logo` cuando existan logos).
+- `route/pois.ts`: puntos de interés del mapa (salida, hidratación, desayuno…).
+- `site-url.mjs`: dominio público (canonical, sitemap, Open Graph). `public/robots.txt` también lo menciona.
+
+## Activar la ruta real
+
+Mientras `route.ready` sea `false`, `/ruta` muestra el aviso «ruta por confirmar» y el reel; MapLibre no se descarga. **No publiques la ruta de ejemplo.**
+
+1. Copia el GPX oficial a `src/data/route/ruta-pueblo-viejo.gpx` (se procesa en build) **y** a `public/ruta-pueblo-viejo.gpx` (botón de descarga).
+2. En `site.ts`: `route.ready: true`, `route.terrain`, y `event.start` con las coordenadas de salida.
+3. Llena `route/pois.ts`.
+4. `npm run build` y revisa `/ruta` en móvil y escritorio.
+
+Distancia, desnivel, alturas, perfil de elevación y marcas de km salen del GPX automáticamente.
+
+Para probar el mapa con datos sintéticos sin tocar `site.ts`:
+
+```sh
+ROUTE_DEMO=1 npm run build   # usa src/data/route/_ejemplo.gpx y muestra un aviso de demo
+```
+
+## Despliegue (Cloudflare Pages)
+
+- Build command: `npm run build`
+- Output directory: `dist`
+- Variable de entorno: `NODE_VERSION=24` (Astro 7 pide Node ≥ 22.23.4)
+- `public/_headers` define caché inmutable para `/_astro/*`, el `Content-Type` del worker `.mjs` de MapLibre y la CSP (Cloudinary, OpenFreeMap, Google Fonts, Instagram). Si agregas otro origen (p. ej. un dominio de imágenes nuevo), actualiza la CSP.
+
+## Fuera de alcance
+
+Sin cobros en línea ni formulario propio: la inscripción usa el Google Form (se abre en pestaña nueva) y el pago es por SINPE Móvil. Sin CMS: el contenido se edita en `src/data/`.
+
+## Pendientes del organizador
+
+- GPX oficial, coordenadas de salida, puntos de hidratación y desayuno.
+- QR de SINPE (`Payment.astro`), probar que escanee.
+- Miniatura del reel (`site.reel.thumbnail`).
+- Logos y nombres de patrocinadores.
+- Nombre del organizador (JSON-LD), hora de cierre del evento (`event.endISO`).
+- Validar reglamento y preguntas frecuentes; confirmar el orden pago → formulario.
+- Imagen Open Graph definitiva.
+
+Fotos: Obregon Photo. Mapa: © OpenStreetMap contributors, OpenFreeMap.

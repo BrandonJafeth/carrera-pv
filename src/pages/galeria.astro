@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import PageHero from '../components/sections/PageHero.astro'
+import Gallery from '../components/sections/Gallery.astro'
+import CtaBanner from '../components/sections/CtaBanner.astro'
+---
+
+<BaseLayout title="Galería" description="Fotos de la Carrera y Caminata Pueblo Viejo en Nicoya, Guanacaste.">
+  <PageHero
+    eyebrow="GALERÍA"
+    heading="MOMENTOS EN LA RUTA"
+    subtext="Revive la salida, el recorrido y la llegada de la edición anterior."
+  />
+  <section class="bg-background px-3 py-14 sm:px-6 md:py-20" aria-label="Fotos de la edición anterior">
+    <div class="mx-auto max-w-7xl">
+      <Gallery filters id="full" />
+    </div>
+  </section>
+  <CtaBanner
+    eyebrow="ESTE AÑO"
+    heading="LA PRÓXIMA FOTO ES TUYA"
+    subtext="27 de diciembre · 7:00 a. m. · Pueblo Viejo, Nicoya."
+    primary={{ label: 'Inscríbete ahora', href: '/inscribete' }}
+  />
+</BaseLayout>

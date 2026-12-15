@@ -1,0 +1,105 @@
+---
+import { site } from '../../data/site'
+import Icon from '../ui/Icon.astro'
+
+interface Props {
+  sinpeTitle: string
+  sinpeName: string
+  formTitle: string
+  formText: string
+  formButton: string
+  formNote: string
+}
+const { sinpeTitle, sinpeName, formTitle, formText, formButton, formNote } = Astro.props
+// TODO: QR SINPE en src/assets/qr-sinpe.png (sacarlo del reel o pedirlo al organizador y PROBAR que escanee)
+const qr: string | null = null
+---
+
+<section class="bg-card px-5 py-24 sm:px-8 md:py-32" aria-label="Pago e inscripción">
+  <div class="mx-auto grid max-w-5xl gap-6 md:grid-cols-2">
+    <article class="reveal section-dark relative overflow-hidden rounded-[2rem] p-8 md:p-10">
+      <span class="grid size-12 place-items-center rounded-2xl bg-accent text-cream">
+        <Icon name="smartphone" class="size-6" />
+      </span>
+      <h2 class="mt-6 font-heading text-[1.9rem] font-semibold uppercase leading-tight">{sinpeTitle}</h2>
+      <p class="mt-6 font-heading text-[clamp(2.75rem,9vw,3.75rem)] font-bold leading-none tracking-wide tabular-nums text-accent">
+        {site.sinpe.number}
+      </p>
+      <p class="mt-3 text-[0.95rem] text-cream/80">{sinpeName}</p>
+      <button
+        type="button"
+        class="btn btn-gold mt-7 px-6 py-3.5 text-sm"
+        data-copy={site.sinpe.raw}
+        data-copy-label="Copiar número"
+      >
+        <Icon name="copy" />
+        <span data-copy-text>Copiar número</span>
+      </button>
+      <p class="sr-only" aria-live="polite" data-copy-status></p>
+      {
+        qr ? (
+          <img src={qr} alt={`Código QR para pagar por SINPE Móvil al ${site.sinpe.number}`} width="220" height="220" class="mt-8 rounded-2xl bg-cream p-3" />
+        ) : (
+          <div class="mt-8 flex items-center gap-3 rounded-2xl border border-dashed border-cream/25 p-4 text-sm text-cream/70">
+            <Icon name="qr-code" class="size-8 shrink-0 text-cream/50" />
+            Código QR de SINPE disponible pronto.
+          </div>
+        )
+      }
+    </article>
+
+    <article class="reveal liquid-glass flex flex-col rounded-[2rem] p-8 md:p-10" style="--d:.1s">
+      <span class="grid size-12 place-items-center rounded-2xl bg-accent-2 text-cream">
+        <Icon name="clipboard-list" class="size-6" />
+      </span>
+      <h2 class="mt-6 font-heading text-[1.9rem] font-semibold uppercase leading-tight">{formTitle}</h2>
+      <p class="mt-4 max-w-sm text-[0.97rem] leading-relaxed text-foreground/75">{formText}</p>
+      <div class="mt-8">
+        <a href={site.formUrl} target="_blank" rel="noopener" class="btn btn-gold w-full px-5 py-4 text-sm leading-tight tracking-[0.04em] md:text-base">
+          {formButton}
+          <Icon name="external-link" />
+        </a>
+        <p class="mt-3 text-center text-sm text-foreground/65">{formNote}</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<script>
+  function initCopy() {
+    document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+      if (btn.dataset.bound) return
+      btn.dataset.bound = '1'
+      const label = btn.querySelector<HTMLElement>('[data-copy-text]')!
+      const status = btn.parentElement?.querySelector<HTMLElement>('[data-copy-status]')
+      let t = 0
+      btn.addEventListener('click', async () => {
+        const value = btn.dataset.copy!
+        let ok = false
+        try {
+          await navigator.clipboard.writeText(value)
+          ok = true
+        } catch {
+          const ta = document.createElement('textarea')
+          ta.value = value
+          ta.setAttribute('readonly', '')
+          ta.style.position = 'fixed'
+          ta.style.opacity = '0'
+          document.body.appendChild(ta)
+          ta.select()
+          try {
+            ok = document.execCommand('copy')
+          } catch {
+            ok = false
+          }
+          ta.remove()
+        }
+        label.textContent = ok ? '¡Copiado!' : value
+        if (status) status.textContent = ok ? 'Número copiado' : `Copia el número: ${value}`
+        clearTimeout(t)
+        t = window.setTimeout(() => (label.textContent = btn.dataset.copyLabel!), 2000)
+      })
+    })
+  }
+  document.addEventListener('astro:page-load', initCopy)
+</script>

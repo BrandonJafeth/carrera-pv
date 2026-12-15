@@ -1,0 +1,113 @@
+---
+import { site } from '../../data/site'
+import Icon from '../ui/Icon.astro'
+
+interface Props {
+  class?: string
+  style?: string
+}
+const { class: cls = '', style } = Astro.props
+const units = [
+  { key: 'd', label: 'Días' },
+  { key: 'h', label: 'Horas' },
+  { key: 'm', label: 'Min' },
+  { key: 's', label: 'Seg' },
+]
+---
+
+<div
+  class:list={['countdown', cls]}
+  style={style}
+  data-countdown
+  data-start={site.event.startISO}
+  data-raceday-end={site.event.raceDayEndISO}
+>
+  <div class="grid grid-cols-4 gap-2 sm:gap-3" data-cd-boxes aria-hidden="true">
+    {
+      units.map((u) => (
+        <div class="glass-dark min-w-0 rounded-2xl px-1 py-3 text-center sm:min-w-[5.5rem] sm:px-4 sm:py-4">
+          <span
+            class="block font-heading text-[2rem] font-bold leading-none tabular-nums text-cream sm:text-4xl md:text-5xl"
+            data-cd={u.key}
+          >
+            00
+          </span>
+          <span class="mt-2 block text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-cream/70">
+            {u.label}
+          </span>
+        </div>
+      ))
+    }
+  </div>
+  <p class="sr-only" aria-live="polite" data-cd-sr></p>
+
+  <div class="hidden text-center" data-cd-today>
+    <p class="font-heading text-[clamp(1.75rem,5vw,2.75rem)] font-bold uppercase tracking-wide text-accent">
+      ¡Hoy es la carrera!
+    </p>
+  </div>
+  <div class="hidden text-center" data-cd-after>
+    <p class="font-heading text-[clamp(1.5rem,4vw,2.25rem)] font-bold uppercase tracking-wide text-cream">
+      ¡Gracias por participar!
+    </p>
+    <a href="/galeria" class="mt-2 inline-flex items-center gap-1.5 font-semibold text-accent hover:underline">
+      Mira la galería <Icon name="arrow-up-right" class="size-4" />
+    </a>
+  </div>
+</div>
+
+<script>
+  type W = Window & { __countdowns?: number[] }
+  function initCountdowns() {
+    const w = window as W
+    w.__countdowns?.forEach(clearInterval)
+    w.__countdowns = []
+    document.querySelectorAll<HTMLElement>('[data-countdown]').forEach((root) => {
+      const start = new Date(root.dataset.start!).getTime()
+      const dayEnd = new Date(root.dataset.racedayEnd!).getTime()
+      const boxes = root.querySelector<HTMLElement>('[data-cd-boxes]')!
+      const sr = root.querySelector<HTMLElement>('[data-cd-sr]')!
+      const els = Object.fromEntries(
+        ['d', 'h', 'm', 's'].map((k) => [k, root.querySelector<HTMLElement>(`[data-cd="${k}"]`)!]),
+      )
+      let lastMinute = -1
+      const pad = (n: number) => String(n).padStart(2, '0')
+
+      const tick = () => {
+        const now = Date.now()
+        if (now >= start) {
+          boxes.classList.add('hidden')
+          const today = now < dayEnd
+          root.querySelector('[data-cd-today]')!.classList.toggle('hidden', !today)
+          root.querySelector('[data-cd-after]')!.classList.toggle('hidden', today)
+          return false
+        }
+        let t = Math.floor((start - now) / 1000)
+        const d = Math.floor(t / 86400)
+        t -= d * 86400
+        const h = Math.floor(t / 3600)
+        t -= h * 3600
+        const m = Math.floor(t / 60)
+        const s = t - m * 60
+        els.d.textContent = pad(d)
+        els.h.textContent = pad(h)
+        els.m.textContent = pad(m)
+        els.s.textContent = pad(s)
+        const minuteKey = d * 1440 + h * 60 + m
+        if (minuteKey !== lastMinute) {
+          lastMinute = minuteKey
+          sr.textContent = `Faltan ${d} días, ${h} horas y ${m} minutos para la salida.`
+        }
+        return true
+      }
+      if (tick()) {
+        const id = window.setInterval(() => {
+          if (!tick()) clearInterval(id)
+        }, 1000)
+        w.__countdowns!.push(id)
+      }
+    })
+  }
+  document.addEventListener('astro:page-load', initCountdowns)
+  document.addEventListener('astro:before-swap', () => (window as W).__countdowns?.forEach(clearInterval))
+</script>

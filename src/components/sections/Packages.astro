@@ -1,0 +1,109 @@
+---
+import Icon from '../ui/Icon.astro'
+import SectionHeader from '../ui/SectionHeader.astro'
+
+type Plan = {
+  name: string
+  price: string
+  desc: string
+  features: string[]
+  button: { label: string; href: string }
+  featured?: string
+}
+interface Props {
+  eyebrow?: string
+  heading: string
+  plans: Plan[]
+  note?: string
+  class?: string
+}
+const { eyebrow, heading, plans, note, class: cls = 'bg-background' } = Astro.props
+const splitPrice = (p: string) => {
+  const m = p.match(/^(₡)(.*)$/)
+  return m ? { sym: m[1], num: m[2] } : { sym: '', num: p }
+}
+---
+
+<section class:list={['px-5 py-24 sm:px-8 md:py-32', cls]} aria-labelledby="paquetes-title">
+  <SectionHeader eyebrow={eyebrow} heading={heading} id="paquetes-title" />
+  <div class="mx-auto mt-14 grid max-w-4xl items-stretch gap-6 md:grid-cols-2">
+    {
+      plans.map((p, i) => {
+        const { sym, num } = splitPrice(p.price)
+        return (
+          <article
+            class:list={[
+              'reveal relative flex flex-col rounded-[2rem] p-8 md:p-10',
+              p.featured
+                ? 'section-dark mt-4 shadow-[0_30px_70px_-30px_rgba(23,61,41,0.7)] ring-2 ring-accent md:mt-0'
+                : 'liquid-glass',
+            ]}
+            style={`--d:${i * 0.1}s`}
+          >
+            {p.featured && (
+              <span class="absolute -top-3.5 left-8 rounded-full bg-accent px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-cream shadow-[0_6px_14px_-6px_rgba(23,61,41,0.6)] md:left-10">
+                {p.featured}
+              </span>
+            )}
+            <h3
+              class:list={[
+                'font-heading text-2xl font-semibold uppercase tracking-wide',
+                p.featured ? 'text-cream' : 'text-foreground',
+              ]}
+            >
+              {p.name}
+            </h3>
+            <p
+              class:list={[
+                'mt-5 flex items-start font-heading font-bold leading-none tabular-nums',
+                p.featured ? 'text-accent' : 'text-foreground',
+              ]}
+            >
+              <span class="mr-1 mt-2 text-3xl md:text-4xl">{sym}</span>
+              <span class="text-6xl md:text-7xl">{num}</span>
+            </p>
+            <p class:list={['mt-4 text-[0.95rem] leading-relaxed', p.featured ? 'text-cream/80' : 'text-foreground/70']}>
+              {p.desc}
+            </p>
+            <ul
+              class:list={[
+                'mt-7 flex-1 space-y-3 border-t pt-7',
+                p.featured ? 'border-cream/15' : 'border-olive/20',
+              ]}
+            >
+              {p.features.map((f) => (
+                <li class:list={['flex items-start gap-3 text-[0.95rem]', p.featured ? 'text-cream/90' : 'text-foreground/85']}>
+                  <span
+                    class:list={[
+                      'mt-0.5 grid size-5 shrink-0 place-items-center rounded-full',
+                      p.featured ? 'bg-accent text-cream' : 'bg-olive/15 text-olive',
+                    ]}
+                  >
+                    <Icon name="check" class="size-3" strokeWidth={3} />
+                  </span>
+                  {f}
+                </li>
+              ))}
+            </ul>
+            <a
+              href={p.button.href}
+              class:list={['btn mt-9 w-full py-4 text-base', p.featured ? 'btn-gold' : 'btn-forest']}
+              aria-label={`${p.button.label}: ${p.name}`}
+            >
+              {p.button.label}
+              <Icon name="arrow-up-right" class="arrow" />
+            </a>
+          </article>
+        )
+      })
+    }
+  </div>
+  {
+    note && (
+      <p class="reveal mx-auto mt-10 flex max-w-xl items-center justify-center gap-2.5 text-center text-[0.95rem] font-medium text-foreground/75">
+        <Icon name="smartphone" class="size-4.5 shrink-0 text-accent-2" />
+        {note}
+      </p>
+    )
+  }
+</section>

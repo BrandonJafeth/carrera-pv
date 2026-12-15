@@ -1,0 +1,53 @@
+---
+import Eyebrow from '../ui/Eyebrow.astro'
+
+interface Props {
+  eyebrow: string
+  heading: string
+  subtext?: string
+  breadcrumb?: { label: string; href?: string }[]
+}
+const { eyebrow, heading, subtext, breadcrumb } = Astro.props
+---
+
+<section class="section-dark relative isolate overflow-hidden px-5 pb-16 pt-36 text-center sm:px-8 md:pb-24 md:pt-44" aria-labelledby="page-title">
+  <svg class="absolute inset-0 -z-10 size-full" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true" fill="none">
+    <path d="M-20 330 C 150 250, 260 360, 420 300 S 700 160, 820 240 S 960 320, 1020 260" stroke="hsl(40 49% 44% / .28)" stroke-width="2" stroke-dasharray="2 10" stroke-linecap="round"></path>
+    <path d="M-20 370 C 180 320, 320 390, 520 350 S 820 280, 1020 330" stroke="hsl(194 70% 45% / .22)" stroke-width="2" stroke-linecap="round"></path>
+    <path d="M620 400 L 720 250 L 770 300 L 850 190 L 960 330 L 1020 400 Z" fill="hsl(148 45% 21% / .7)"></path>
+    <path d="M-20 400 L 90 290 L 150 330 L 240 240 L 360 400 Z" fill="hsl(148 45% 20% / .6)"></path>
+  </svg>
+  {
+    breadcrumb && (
+      <nav aria-label="Ruta de navegación" class="hero-in mb-6 text-xs font-medium text-cream/65" style="--d:0s">
+        <ol class="flex items-center justify-center gap-2">
+          {breadcrumb.map((b, i) => (
+            <li class="flex items-center gap-2">
+              {i > 0 && <span aria-hidden="true">/</span>}
+              {b.href ? (
+                <a href={b.href} class="hover:text-cream hover:underline">{b.label}</a>
+              ) : (
+                <span aria-current="page" class="text-cream/90">{b.label}</span>
+              )}
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )
+  }
+  <div class="hero-in" style="--d:.05s"><Eyebrow text={eyebrow} tone="gold" /></div>
+  <h1
+    id="page-title"
+    class="hero-in mx-auto mt-5 max-w-5xl font-heading text-[clamp(3rem,9vw,6rem)] font-bold uppercase leading-[0.92] text-cream"
+    style="--d:.15s"
+  >
+    {heading}
+  </h1>
+  {
+    subtext && (
+      <p class="hero-in mx-auto mt-6 max-w-xl text-base leading-relaxed text-cream/80 md:text-lg" style="--d:.3s">
+        {subtext}
+      </p>
+    )
+  }
+</section>

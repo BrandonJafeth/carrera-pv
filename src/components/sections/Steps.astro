@@ -1,0 +1,47 @@
+---
+import Icon from '../ui/Icon.astro'
+import SectionHeader from '../ui/SectionHeader.astro'
+
+interface Props {
+  eyebrow?: string
+  heading: string
+  steps: { title: string; text: string }[]
+  button?: { label: string; href: string }
+  class?: string
+}
+const { eyebrow, heading, steps, button, class: cls = 'bg-card' } = Astro.props
+const lines = ['bg-accent', 'bg-accent-2', 'bg-olive']
+---
+
+<section class:list={['px-5 py-24 sm:px-8 md:py-32', cls]} aria-labelledby="pasos-title">
+  <SectionHeader eyebrow={eyebrow} heading={heading} id="pasos-title" />
+  <div class="relative mx-auto mt-16 max-w-5xl">
+  <ol class="relative grid gap-6 md:grid-cols-3">
+    {
+      steps.map((s, i) => (
+        <li class="reveal liquid-glass relative rounded-3xl p-8" style={`--d:${i * 0.12}s`}>
+          <span class="font-heading text-6xl font-bold leading-none text-accent-ink/25 md:text-7xl" aria-hidden="true">
+            {String(i + 1).padStart(2, '0')}
+          </span>
+          <span class:list={['mb-5 mt-4 block h-1 w-10 rounded-full', lines[i % 3]]} aria-hidden="true" />
+          <h3 class="font-heading text-[1.45rem] font-semibold uppercase tracking-wide">
+            <span class="sr-only">Paso {i + 1}: </span>
+            {s.title}
+          </h3>
+          <p class="mt-2 text-[0.95rem] leading-relaxed text-foreground/70">{s.text}</p>
+        </li>
+      ))
+    }
+  </ol>
+  </div>
+  {
+    button && (
+      <div class="reveal mt-12 text-center">
+        <a href={button.href} class="btn btn-forest px-8 py-4 text-sm">
+          {button.label}
+          <Icon name="arrow-up-right" class="arrow" />
+        </a>
+      </div>
+    )
+  }
+</section>

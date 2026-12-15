@@ -1,0 +1,67 @@
+---
+/**
+ * Grid de ítems con ícono. layout 'wrap' = flex centrado (7 ítems: 4 + 3);
+ * 'grid3' = 3 columnas (reglamento).
+ */
+import Icon from '../ui/Icon.astro'
+import SectionHeader from '../ui/SectionHeader.astro'
+
+import type { Feature } from '../../data/packages'
+interface Props {
+  eyebrow?: string
+  heading: string
+  items: Feature[]
+  layout?: 'wrap' | 'grid3'
+  class?: string
+  id?: string
+}
+const { eyebrow, heading, items, layout = 'wrap', class: cls = 'bg-card', id } = Astro.props
+const tones = ['bg-forest text-cream', 'bg-accent text-cream', 'bg-accent-2 text-cream', 'bg-olive text-cream']
+---
+
+<section class:list={['px-5 py-24 sm:px-8 md:py-32', cls]} aria-labelledby={id}>
+  <SectionHeader eyebrow={eyebrow} heading={heading} id={id} />
+  <ul
+    class:list={[
+      'mx-auto mt-14 max-w-6xl gap-3 sm:gap-5',
+      layout === 'wrap' ? 'flex flex-wrap justify-center' : 'grid sm:grid-cols-2 lg:grid-cols-3',
+    ]}
+  >
+    {
+      items.map((f, i) => (
+        <li
+          class:list={[
+            'reveal liquid-glass group rounded-3xl p-4 sm:p-6 md:p-7',
+            layout === 'wrap' &&
+              'grid w-full grid-cols-[auto_1fr] items-start gap-x-4 sm:block sm:w-[calc(50%-0.625rem)] lg:w-[calc(25%-0.94rem)]',
+          ]}
+          style={`--d:${(i % 4) * 0.08}s`}
+        >
+          <span
+            class:list={[
+              'grid size-10 place-items-center rounded-2xl sm:size-12 transition-transform duration-500 group-hover:-rotate-6',
+              layout === 'wrap' && 'row-span-2',
+              tones[i % tones.length],
+            ]}
+          >
+            <Icon name={f.icon} class="size-[1.35rem]" />
+          </span>
+          <h3
+            class:list={[
+              'font-heading text-[1.15rem] font-semibold uppercase leading-tight tracking-wide sm:mt-6 sm:text-[1.4rem]',
+              layout === 'wrap' ? 'mt-0.5' : 'mt-4',
+            ]}
+          >
+            {f.title}
+          </h3>
+          <p
+            class:list={[
+              'text-[0.85rem] leading-relaxed text-foreground/70 sm:text-[0.95rem]',
+              layout === 'wrap' ? 'mt-1 sm:mt-2' : 'mt-2',
+            ]}
+          >{f.text}</p>
+        </li>
+      ))
+    }
+  </ul>
+</section>

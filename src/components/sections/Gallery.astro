@@ -1,0 +1,410 @@
+---
+import { gallery, editions, type GalleryItem } from '../../data/gallery'
+import { cld } from '../../data/site'
+import Icon from '../ui/Icon.astro'
+
+interface Props {
+  /** Vista previa: solo los items marcados `home` (hasta `limit`). */
+  preview?: boolean
+  limit?: number
+  filters?: boolean
+  id?: string
+}
+const { preview = false, limit, filters = false, id = 'galeria' } = Astro.props
+let items: GalleryItem[] = preview ? gallery.filter((g) => g.home) : gallery
+if (limit) items = items.slice(0, limit)
+const presentEditions = [...new Set(gallery.map((g) => g.edition))]
+const showFilters = filters && presentEditions.length > 1
+
+const thumb = (src: string, w: number) => cld(src, `f_auto,q_auto,c_limit,w_${w}`)
+const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) : it.src)
+---
+
+<div data-gallery={id}>
+  {
+    showFilters && (
+      <div class="mb-8 flex flex-wrap justify-center gap-2" role="group" aria-label="Filtrar por edición">
+        <button type="button" class="chip is-active" data-filter="all" aria-pressed="true">
+          Todas
+        </button>
+        {presentEditions.map((e) => (
+          <button type="button" class="chip" data-filter={e} aria-pressed="false">
+            {editions[e]}
+          </button>
+        ))}
+      </div>
+    )
+  }
+
+  <ul class="jg" aria-label="Fotos">
+    {
+      items.map((it, i) => (
+        <li
+          class="jg-item reveal"
+          style={`--ar:${(it.width / it.height).toFixed(4)};--d:${(i % 6) * 0.05}s`}
+          data-edition={it.edition}
+        >
+          <button
+            type="button"
+            class="group absolute inset-0 block overflow-hidden rounded-2xl bg-card"
+            data-lb-item
+            data-type={it.type}
+            data-src={it.src}
+            data-poster={it.poster ?? ''}
+            data-alt={it.alt}
+            data-w={it.width}
+            data-h={it.height}
+            aria-label={`Ampliar foto: ${it.alt}`}
+          >
+            <img
+              src={thumb(cover(it), 640)}
+              srcset={[320, 480, 640, 960, 1280]
+                .map((w) => `${thumb(cover(it), w)} ${w}w`)
+                .join(', ')}
+              sizes={it.width > it.height ? '(min-width: 1024px) 34vw, (min-width: 768px) 45vw, 55vw' : '(min-width: 1024px) 18vw, (min-width: 768px) 25vw, 32vw'}
+              alt={it.alt}
+              width={it.width}
+              height={it.height}
+              loading={preview || i > 3 ? 'lazy' : 'eager'}
+              decoding="async"
+              class="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]"
+            />
+            <span class="pointer-events-none absolute inset-0 rounded-2xl bg-forest/0 ring-1 ring-inset ring-forest/10 transition-colors duration-300 group-hover:bg-forest/12" />
+            <span class="pointer-events-none absolute bottom-2.5 right-2.5 grid size-8 place-items-center rounded-full bg-cream/90 text-forest opacity-0 shadow transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
+              <Icon name={it.type === 'video' ? 'play' : 'maximize'} class="size-4" />
+            </span>
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+
+  <dialog class="lightbox" data-lightbox aria-label="Galería ampliada">
+    <div class="flex h-full flex-col">
+      <div class="flex items-center justify-between px-4 py-3 text-cream md:px-6">
+        <span class="font-heading text-lg font-medium tracking-wider tabular-nums" data-lb-counter aria-live="polite"></span>
+        <button type="button" class="lb-btn" data-lb-close aria-label="Cerrar">
+          <Icon name="x" class="size-6" />
+        </button>
+      </div>
+      <div class="relative flex min-h-0 flex-1 items-center justify-center px-2 md:px-20" data-lb-stage>
+        <span class="lb-spinner" data-lb-spinner aria-hidden="true"></span>
+        <p class="hidden text-center text-sm text-cream/80" data-lb-error>No se pudo cargar la foto. Revisa tu conexión.</p>
+        <img data-lb-img alt="" class="lb-media hidden rounded-xl object-contain" />
+        <video data-lb-video controls playsinline class="lb-media hidden rounded-xl"></video>
+        <button type="button" class="lb-btn lb-nav left-2 md:left-6" data-lb-prev aria-label="Foto anterior">
+          <Icon name="chevron-left" class="size-6" />
+        </button>
+        <button type="button" class="lb-btn lb-nav right-2 md:right-6" data-lb-next aria-label="Foto siguiente">
+          <Icon name="chevron-right" class="size-6" />
+        </button>
+      </div>
+      <p class="px-6 pb-5 pt-3 text-center text-sm text-cream/75" data-lb-caption></p>
+    </div>
+  </dialog>
+</div>
+
+<script>
+  type W = Window & Record<string, AbortController | undefined>
+  function initGalleries() {
+    document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((root) => {
+      const key = `__gallery_${root.dataset.gallery}`
+      const w = window as unknown as W
+      w[key]?.abort()
+      const ac = new AbortController()
+      w[key] = ac
+      const { signal } = ac
+
+      const dlg = root.querySelector<HTMLDialogElement>('[data-lightbox]')!
+      const img = dlg.querySelector<HTMLImageElement>('[data-lb-img]')!
+      const video = dlg.querySelector<HTMLVideoElement>('[data-lb-video]')!
+      const counter = dlg.querySelector<HTMLElement>('[data-lb-counter]')!
+      const caption = dlg.querySelector<HTMLElement>('[data-lb-caption]')!
+      const spinner = dlg.querySelector<HTMLElement>('[data-lb-spinner]')!
+      const errorEl = dlg.querySelector<HTMLElement>('[data-lb-error]')!
+      const prev = dlg.querySelector<HTMLButtonElement>('[data-lb-prev]')!
+      /** Ancho pedido a Cloudinary según la pantalla (múltiplos de 400, máx. 2400). */
+      const fullUrl = (b: HTMLElement) => {
+        const src = b.dataset.src!
+        if (b.dataset.type === 'video') return src
+        const ow = Number(b.dataset.w) || 1920
+        const oh = Number(b.dataset.h) || 1280
+        const dpr = Math.min(window.devicePixelRatio || 1, 2)
+        // el ancho que realmente ocupará la foto con object-contain
+        const fit = Math.min(window.innerWidth, (window.innerHeight * 0.8 * ow) / oh)
+        const w = Math.min(2400, ow, Math.ceil((fit * dpr) / 400) * 400)
+        return src.replace('/image/upload/', `/image/upload/f_auto,q_auto,c_limit,w_${w}/`)
+      }
+      let token = 0
+      const next = dlg.querySelector<HTMLButtonElement>('[data-lb-next]')!
+      let list: HTMLButtonElement[] = []
+      let idx = 0
+      let opener: HTMLElement | null = null
+
+      const visible = () =>
+        [...root.querySelectorAll<HTMLButtonElement>('[data-lb-item]')].filter(
+          (b) => !b.closest('li')?.hidden,
+        )
+
+      const stopVideo = () => {
+        video.pause()
+        video.removeAttribute('src')
+        video.load()
+      }
+
+      const show = (i: number) => {
+        idx = (i + list.length) % list.length
+        const b = list[idx]
+        const type = b.dataset.type
+        stopVideo()
+        if (type === 'video') {
+          img.classList.add('hidden')
+          video.classList.remove('hidden')
+          video.poster = b.dataset.poster || ''
+          video.src = b.dataset.src!
+        } else {
+          video.classList.add('hidden')
+          errorEl.classList.add('hidden')
+          const my = ++token
+          const url = fullUrl(b)
+          img.alt = b.dataset.alt || ''
+          if (img.src !== url) {
+            spinner.classList.remove('hidden')
+            img.classList.add('is-loading')
+            const pre = new Image()
+            pre.onload = () => {
+              if (my !== token) return
+              img.src = url
+              img.classList.remove('hidden', 'is-loading')
+              spinner.classList.add('hidden')
+            }
+            pre.onerror = () => {
+              if (my !== token) return
+              spinner.classList.add('hidden')
+              img.classList.add('hidden')
+              errorEl.classList.remove('hidden')
+            }
+            pre.src = url
+          }
+        }
+        caption.textContent = b.dataset.alt || ''
+        counter.textContent = `${idx + 1} / ${list.length}`
+        const single = list.length < 2
+        prev.hidden = single
+        next.hidden = single
+        // precargar la siguiente imagen
+        const n = list[(idx + 1) % list.length]
+        if (n && n !== b && n.dataset.type !== 'video') new Image().src = fullUrl(n)
+      }
+
+      const open = (b: HTMLButtonElement) => {
+        list = visible()
+        opener = b
+        show(list.indexOf(b))
+        document.documentElement.style.overflow = 'hidden'
+        document.documentElement.style.overscrollBehaviorX = 'none'
+        dlg.showModal()
+      }
+
+      root.addEventListener(
+        'click',
+        (e) => {
+          const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-lb-item]')
+          if (b) open(b)
+          const f = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-filter]')
+          if (f) {
+            const val = f.dataset.filter
+            root.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((c) => {
+              const on = c === f
+              c.classList.toggle('is-active', on)
+              c.setAttribute('aria-pressed', String(on))
+            })
+            root.querySelectorAll<HTMLElement>('li[data-edition]').forEach((li) => {
+              li.hidden = val !== 'all' && li.dataset.edition !== val
+            })
+          }
+        },
+        { signal },
+      )
+      prev.addEventListener('click', () => show(idx - 1), { signal })
+      next.addEventListener('click', () => show(idx + 1), { signal })
+      dlg.querySelector('[data-lb-close]')!.addEventListener('click', () => dlg.close(), { signal })
+      dlg.addEventListener(
+        'click',
+        (e) => {
+          if (e.target === dlg || e.target === dlg.querySelector('[data-lb-stage]')) dlg.close()
+        },
+        { signal },
+      )
+      dlg.addEventListener(
+        'keydown',
+        (e) => {
+          if (e.key === 'ArrowLeft') show(idx - 1)
+          if (e.key === 'ArrowRight') show(idx + 1)
+        },
+        { signal },
+      )
+      dlg.addEventListener(
+        'close',
+        () => {
+          stopVideo()
+          token++
+          img.removeAttribute('src')
+          img.classList.add('hidden')
+          spinner.classList.add('hidden')
+          errorEl.classList.add('hidden')
+          document.documentElement.style.overflow = ''
+          document.documentElement.style.overscrollBehaviorX = ''
+          opener?.focus()
+        },
+        { signal },
+      )
+      // swipe horizontal
+      let x0: number | null = null
+      dlg.addEventListener('touchstart', (e) => (x0 = e.touches.length === 1 ? e.touches[0].clientX : null), { passive: true, signal })
+      dlg.addEventListener(
+        'touchend',
+        (e) => {
+          if (x0 === null) return
+          const dx = e.changedTouches[0].clientX - x0
+          if (Math.abs(dx) > 50) show(idx + (dx < 0 ? 1 : -1))
+          x0 = null
+        },
+        { passive: true, signal },
+      )
+    })
+  }
+  document.addEventListener('astro:page-load', initGalleries)
+  document.addEventListener('astro:before-swap', () => {
+    const w = window as unknown as W
+    Object.keys(w)
+      .filter((k) => k.startsWith('__gallery_'))
+      .forEach((k) => w[k]?.abort())
+  })
+</script>
+
+<style>
+  /* Grilla justificada: cada foto conserva su proporción real, filas llenas, sin recortes */
+  .jg {
+    --rh: 7rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .jg-item {
+    position: relative;
+    flex-grow: var(--ar);
+    flex-basis: calc(var(--rh) * var(--ar));
+    aspect-ratio: var(--ar);
+    max-height: 72svh;
+  }
+  .jg-item[hidden] {
+    display: none;
+  }
+  @media (min-width: 768px) {
+    .jg {
+      --rh: 12rem;
+      gap: 0.85rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .jg {
+      --rh: 15.5rem;
+      gap: 1rem;
+    }
+  }
+  .lb-media {
+    max-width: 100%;
+    max-height: 100%;
+  }
+  .lb-media.is-loading {
+    opacity: 0.35;
+  }
+  .lb-spinner {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin: -1.25rem 0 0 -1.25rem;
+    border-radius: 9999px;
+    border: 3px solid rgba(248, 245, 231, 0.2);
+    border-top-color: var(--color-accent);
+    animation: lb-spin 0.8s linear infinite;
+  }
+  .lb-spinner.hidden {
+    display: none;
+  }
+  @keyframes lb-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .lightbox {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: hsl(148 45% 11% / 0.96);
+    color: var(--color-cream);
+    /* el swipe horizontal es nuestro: evita el gesto "atrás" del navegador */
+    overscroll-behavior: contain;
+    touch-action: pan-y pinch-zoom;
+  }
+  .lightbox::backdrop {
+    background: hsl(148 45% 8% / 0.6);
+    backdrop-filter: blur(4px);
+  }
+  .lightbox[open] {
+    animation: lb-in 0.35s var(--ease-out-expo);
+  }
+  @keyframes lb-in {
+    from {
+      opacity: 0;
+    }
+  }
+  .lb-btn {
+    display: grid;
+    place-items: center;
+    width: 2.9rem;
+    height: 2.9rem;
+    border-radius: 9999px;
+    background: rgba(248, 245, 231, 0.1);
+    color: var(--color-cream);
+    transition: background-color 0.2s;
+  }
+  .lb-btn:hover {
+    background: rgba(248, 245, 231, 0.2);
+  }
+  .lb-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .lb-nav[hidden] {
+    display: none;
+  }
+  .chip {
+    border-radius: 9999px;
+    padding: 0.55rem 1.1rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    background: rgba(255, 253, 244, 0.7);
+    border: 1px solid hsl(80 27% 32% / 0.25);
+    color: var(--color-forest);
+    transition: background-color 0.2s, color 0.2s;
+  }
+  .chip.is-active {
+    background: var(--color-forest);
+    border-color: var(--color-forest);
+    color: var(--color-cream);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lightbox[open] {
+      animation: none;
+    }
+  }
+</style>

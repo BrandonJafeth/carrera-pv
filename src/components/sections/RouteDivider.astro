@@ -1,0 +1,123 @@
+---
+/**
+ * Divisor animado: un sendero que se va trazando en dorado al hacer scroll,
+ * con un corredor que lo recorre. Decorativo (aria-hidden).
+ */
+interface Props {
+  id: string
+  from?: string
+  to?: string
+  glowRgb?: string
+  glowAlpha?: number
+}
+const {
+  id,
+  from = 'var(--color-forest)',
+  to = 'var(--color-background)',
+  glowRgb = '166,129,57',
+  glowAlpha = 0.45,
+} = Astro.props
+const d =
+  'M-20 215 C 90 160, 170 150, 250 195 S 400 255, 500 205 S 640 130, 760 170 S 900 240, 1020 165'
+---
+
+<div
+  class="route-divider relative h-36 overflow-hidden sm:h-44 md:h-52"
+  style={`background:${to};--glow:rgba(${glowRgb},${glowAlpha})`}
+  data-route-divider={id}
+  aria-hidden="true"
+>
+  <svg class="absolute inset-x-0 top-0 h-[46%] w-full" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 0H1000V58C930 86 870 64 800 78S660 112 580 92 430 50 340 70 170 104 90 84 20 62 0 70Z" style={`fill:${from}`}></path>
+    <path d="M0 70C20 62 50 78 90 84S250 76 340 70" fill="none" stroke="hsl(40 49% 44% / .55)" stroke-width="2" vector-effect="non-scaling-stroke"></path>
+  </svg>
+  <svg class="absolute inset-0 size-full" viewBox="0 0 1000 280" preserveAspectRatio="none" fill="none">
+    <path d={d} stroke="hsl(80 27% 32% / .4)" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 14" vector-effect="non-scaling-stroke"></path>
+    <path
+      d={d}
+      data-rd-progress
+      pathLength="100"
+      stroke="var(--color-accent)"
+      stroke-width="5"
+      stroke-linecap="round"
+      stroke-dasharray="100"
+      stroke-dashoffset="100"
+      vector-effect="non-scaling-stroke"></path>
+  </svg>
+  <div class="rd-runner pointer-events-none absolute left-0 top-0" data-rd-runner>
+    <span class="rd-glow absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full"></span>
+    <span class="relative grid size-11 place-items-center rounded-full bg-forest text-cream shadow-[0_6px_16px_rgba(23,61,41,0.35)] ring-2 ring-accent md:size-12">
+      <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="14.5" cy="4" r="2"></circle><path d="M8 21l3-5 3 2v4"></path><path d="M6 12l3-3.5 4 1 3 3 3 .5"></path><path d="M9 8.5L11 15"></path>
+      </svg>
+    </span>
+  </div>
+</div>
+
+<script>
+  type W = Window & Record<string, AbortController | undefined>
+  function initRouteDividers() {
+    document.querySelectorAll<HTMLElement>('[data-route-divider]').forEach((root) => {
+      const key = `__routeDivider_${root.dataset.routeDivider}`
+      const w = window as unknown as W
+      w[key]?.abort()
+      const ac = new AbortController()
+      w[key] = ac
+
+      const path = root.querySelector<SVGPathElement>('[data-rd-progress]')!
+      const runner = root.querySelector<HTMLElement>('[data-rd-runner]')!
+      const total = path.getTotalLength()
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+      const place = (p: number) => {
+        const rect = root.getBoundingClientRect()
+        const sx = rect.width / 1000
+        const sy = rect.height / 280
+        // limitar el corredor a la parte visible del sendero
+        const t = 0.04 + p * 0.92
+        const pt = path.getPointAtLength(total * t)
+        path.style.strokeDashoffset = String(100 - t * 100)
+        runner.style.transform = `translate(${pt.x * sx}px, ${pt.y * sy}px) translate(-50%, -50%)`
+      }
+
+      if (reduce) {
+        place(1)
+        return
+      }
+
+      let raf = 0
+      const update = () => {
+        raf = 0
+        const rect = root.getBoundingClientRect()
+        const vh = window.innerHeight
+        const p = Math.min(1, Math.max(0, (vh - rect.top) / (rect.height + vh)))
+        place(p)
+      }
+      const onScroll = () => {
+        if (!raf) raf = requestAnimationFrame(update)
+      }
+      update()
+      window.addEventListener('scroll', onScroll, { passive: true, signal: ac.signal })
+      window.addEventListener('resize', onScroll, { passive: true, signal: ac.signal })
+      ac.signal.addEventListener('abort', () => cancelAnimationFrame(raf))
+    })
+  }
+  document.addEventListener('astro:page-load', initRouteDividers)
+  document.addEventListener('astro:before-swap', () => {
+    const w = window as unknown as W
+    Object.keys(w)
+      .filter((k) => k.startsWith('__routeDivider_'))
+      .forEach((k) => w[k]?.abort())
+  })
+</script>
+
+<style>
+  .rd-runner {
+    will-change: transform;
+  }
+  .rd-glow {
+    width: 7rem;
+    height: 7rem;
+    background: radial-gradient(circle, var(--glow) 0%, transparent 65%);
+  }
+</style>

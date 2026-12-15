@@ -1,0 +1,30 @@
+---
+import { site } from '../../data/site'
+import Icon from '../ui/Icon.astro'
+import SectionHeader from '../ui/SectionHeader.astro'
+import RouteMap from '../route/RouteMap.astro'
+import InstagramReel from './InstagramReel.astro'
+
+interface Props {
+  eyebrow: string
+  heading: string
+  subtext: string
+  subtextPending: string
+  button: { label: string; href: string }
+}
+const { eyebrow, heading, subtext, subtextPending, button } = Astro.props
+const ready = site.route.ready
+---
+
+<section class="bg-card px-5 py-24 sm:px-8 md:py-32" aria-labelledby="ruta-preview-title">
+  <SectionHeader eyebrow={eyebrow} heading={heading} subtext={ready ? subtext : subtextPending} id="ruta-preview-title" />
+  <div class="reveal mx-auto mt-12 max-w-5xl">
+    {ready ? <RouteMap id="home" variant="compact" /> : <InstagramReel />}
+  </div>
+  <div class="reveal mt-10 text-center">
+    <a href={button.href} class="btn btn-forest px-8 py-4 text-sm">
+      {button.label}
+      <Icon name="arrow-up-right" class="arrow" />
+    </a>
+  </div>
+</section>

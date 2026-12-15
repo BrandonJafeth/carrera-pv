@@ -1,0 +1,120 @@
+---
+import { site, cld } from '../data/site'
+import { sponsors } from '../data/sponsors'
+import Icon from './ui/Icon.astro'
+import Laurel from './ui/Laurel.astro'
+
+const year = new Date().getFullYear()
+---
+
+<footer class="section-dark relative overflow-hidden px-6 pb-8 pt-16 sm:px-8 lg:px-16">
+  <div class="mx-auto max-w-7xl">
+    <div class="grid gap-12 md:grid-cols-[1.4fr_1fr_1.2fr]">
+      <div>
+        <a href="/" class="inline-flex items-center gap-4" aria-label={`${site.name} — inicio`}>
+          <img
+            src={cld(site.logo, 'f_auto,q_auto,w_160')}
+            srcset={`${cld(site.logo, 'f_auto,q_auto,w_160')} 1x, ${cld(site.logo, 'f_auto,q_auto,w_320')} 2x`}
+            alt={site.name}
+            width="64"
+            height="64"
+            loading="lazy"
+            decoding="async"
+            class="size-16"
+          />
+          <span class="font-heading text-2xl font-semibold uppercase leading-none tracking-wide">
+            Pueblo Viejo<span class="mt-1 block text-sm font-medium tracking-[0.2em] text-cream/70"
+              >Carrera y Caminata</span
+            >
+          </span>
+        </a>
+        <p class="mt-6 max-w-sm text-sm leading-relaxed text-cream/70">
+          {site.event.dateLong}. {site.event.place}, {site.event.region}.
+        </p>
+        <a
+          href={site.social.instagram.url}
+          target="_blank"
+          rel="noopener"
+          class="glass-dark mt-6 inline-flex items-center gap-2.5 rounded-full px-4 py-2.5 text-sm font-semibold text-cream transition-colors hover:text-accent"
+        >
+          <Icon name="instagram" class="size-4.5" />
+          {site.social.instagram.handle}
+        </a>
+      </div>
+
+      <nav aria-label="Pie de página">
+        <h2 class="font-body text-xs font-semibold uppercase tracking-[0.2em] text-cream/55">Navegación</h2>
+        <ul class="mt-5 space-y-3">
+          {
+            [...site.nav, site.cta].map((l) => (
+              <li>
+                <a href={l.href} class="text-[0.95rem] text-cream/80 transition-colors hover:text-accent">
+                  {l.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <div>
+        <h2 class="font-body text-xs font-semibold uppercase tracking-[0.2em] text-cream/55">Información</h2>
+        <ul class="mt-5 space-y-4">
+          {
+            site.contacts.map((c) => (
+              <li class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span class="text-[0.95rem] font-semibold">{c.name}</span>
+                <a href={c.tel} class="inline-flex items-center gap-1.5 text-[0.95rem] text-cream/80 hover:text-accent">
+                  <Icon name="phone" class="size-3.5" />
+                  {c.phone}
+                </a>
+                <a
+                  href={c.whatsapp}
+                  target="_blank"
+                  rel="noopener"
+                  class="inline-flex items-center gap-1.5 text-sm text-cream/70 hover:text-accent"
+                  aria-label={`WhatsApp de ${c.name}`}
+                >
+                  <Icon name="whatsapp" class="size-4" />
+                  WhatsApp
+                </a>
+              </li>
+            ))
+          }
+          <li class="pt-1 text-sm text-cream/70">
+            SINPE Móvil {site.sinpe.number} · {site.sinpe.holder}
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-14 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-cream/70">
+      <span class="inline-flex items-center gap-2 font-semibold uppercase tracking-[0.18em]">
+        <Laurel class="h-3 w-6 text-accent" /> Patrocinan:
+      </span>
+      {
+        sponsors.map((s, i) => (
+          <>
+            <a
+              href={s.instagram}
+              target="_blank"
+              rel="noopener sponsored"
+              class="hover:text-accent"
+              aria-label={`Instagram de ${s.name}`}
+            >
+              @{s.handle}
+            </a>
+            {i < sponsors.length - 1 && <span aria-hidden="true">·</span>}
+          </>
+        ))
+      }
+    </div>
+
+    <div
+      class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-cream/12 pt-6 text-xs text-cream/60"
+    >
+      <span>&copy; {year} {site.name}</span>
+      <span>{site.heroImage.credit} · Mapas © colaboradores de OpenStreetMap</span>
+    </div>
+  </div>
+</footer>

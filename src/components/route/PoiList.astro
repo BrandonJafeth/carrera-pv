@@ -1,0 +1,49 @@
+---
+import { pois, poiLabels, type PoiType } from '../../data/route/pois'
+import Icon from '../ui/Icon.astro'
+import SectionHeader from '../ui/SectionHeader.astro'
+
+interface Props {
+  heading: string
+}
+const { heading } = Astro.props
+const icons: Record<PoiType, { icon: string; cls: string }> = {
+  salida: { icon: 'flag', cls: 'bg-forest text-cream' },
+  meta: { icon: 'flag', cls: 'bg-forest text-cream' },
+  hidratacion: { icon: 'droplet', cls: 'bg-accent-2 text-cream' },
+  asistencia: { icon: 'life-buoy', cls: 'bg-olive text-cream' },
+  desayuno: { icon: 'coffee', cls: 'bg-accent text-cream' },
+}
+const sorted = [...pois].sort((a, b) => a.km - b.km)
+---
+
+{
+  sorted.length > 0 && (
+    <section class="bg-background px-5 py-24 sm:px-8 md:py-28" aria-labelledby="pois-title">
+      <SectionHeader heading={heading} id="pois-title" />
+      <ol class="mx-auto mt-12 grid max-w-3xl gap-3">
+        {sorted.map((p, i) => (
+          <li class="reveal" style={`--d:${i * 0.05}s`}>
+            <button
+              type="button"
+              data-poi-fly={p.id}
+              class="liquid-glass flex w-full items-center gap-4 rounded-2xl p-4 text-left transition-colors hover:bg-white md:p-5"
+            >
+              <span class:list={['grid size-11 shrink-0 place-items-center rounded-full', icons[p.type].cls]}>
+                <Icon name={icons[p.type].icon} class="size-5" />
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="block font-heading text-lg font-semibold uppercase tracking-wide">{p.name}</span>
+                <span class="block text-sm text-foreground/70">{p.description}</span>
+              </span>
+              <span class="text-right">
+                <span class="block text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-olive">{poiLabels[p.type]}</span>
+                <span class="font-heading text-xl font-bold">Km {p.km.toLocaleString('es-CR')}</span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}

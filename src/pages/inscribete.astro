@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { site } from '../data/site'
+import { plans } from '../data/packages'
+import PageHero from '../components/sections/PageHero.astro'
+import Packages from '../components/sections/Packages.astro'
+import Payment from '../components/sections/Payment.astro'
+import Contact from '../components/sections/Contact.astro'
+import Sponsors from '../components/sections/Sponsors.astro'
+
+// En esta página los botones de los paquetes bajan al paso de pago
+const planesAqui = plans.map((p) => ({ ...p, button: { ...p.button, href: '#pago' } }))
+---
+
+<BaseLayout
+  title="Inscríbete"
+  description="Inscríbete en la Carrera y Caminata Pueblo Viejo: paga por SINPE Móvil al 8510-4928 y completa el formulario. Desde ₡10 000."
+>
+  <PageHero
+    eyebrow="INSCRIPCIONES ABIERTAS"
+    heading="INSCRÍBETE"
+    subtext="Elige tu paquete, paga por SINPE Móvil y completa el formulario."
+  />
+  <Packages eyebrow="INVERSIÓN" heading="ELIGE TU PAQUETE" plans={planesAqui} note={`Pago por SINPE Móvil al ${site.sinpe.number} (${site.sinpe.holder}).`} />
+  <div id="pago">
+    <Payment
+      sinpeTitle="1. Paga por SINPE Móvil"
+      sinpeName={`A nombre de ${site.sinpe.holder}`}
+      formTitle="2. Completa el formulario"
+      formText="Llena tus datos para confirmar tu inscripción."
+      formButton="Abrir formulario de inscripción"
+      formNote="El formulario se abre en Google Forms."
+    />
+  </div>
+  <Contact heading="¿TIENES DUDAS?" subtext="Escríbenos o llámanos." />
+  <Sponsors compact />
+</BaseLayout>

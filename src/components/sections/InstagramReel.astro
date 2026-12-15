@@ -1,0 +1,90 @@
+---
+/**
+ * Reel de Instagram con fachada: no carga embed.js (ni cookies de terceros) hasta el click.
+ */
+import { site, cld } from '../../data/site'
+import Icon from '../ui/Icon.astro'
+
+interface Props {
+  url?: string
+  class?: string
+}
+const { url = site.reel.url, class: cls = '' } = Astro.props
+const thumb = site.reel.thumbnail ?? cld(site.heroImage.src, 'f_auto,q_auto,c_fill,g_auto,ar_9:16,w_480')
+---
+
+<div class:list={['mx-auto w-full max-w-[400px]', cls]} data-ig-reel>
+  <button
+    type="button"
+    class="liquid-glass group relative block aspect-[9/16] w-full overflow-hidden rounded-[2rem]"
+    data-ig-facade
+    aria-label="Ver el recorrido en video (carga Instagram)"
+  >
+    <img src={thumb} alt="" class="absolute inset-0 size-full object-cover" loading="lazy" decoding="async" />
+    <span class="absolute inset-0 bg-gradient-to-b from-forest/20 via-forest/30 to-forest/90"></span>
+    <span class="absolute left-1/2 top-1/2 grid size-20 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-cream text-forest shadow-xl transition-transform duration-300 group-hover:scale-110">
+      <Icon name="play" class="ml-1 size-8" />
+    </span>
+    <span class="absolute inset-x-0 bottom-0 p-6 text-left text-cream">
+      <span class="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-cream/80">
+        <Icon name="instagram" class="size-4" /> Reel
+      </span>
+      <span class="mt-2 block font-heading text-2xl font-semibold uppercase leading-tight">Ver el recorrido en video</span>
+    </span>
+  </button>
+  <div class="hidden" data-ig-embed></div>
+  <p class="mt-4 text-center">
+    <a href={url} target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-sm font-semibold text-accent-2 hover:underline">
+      Ver en Instagram <Icon name="external-link" class="size-3.5" />
+    </a>
+  </p>
+  <template data-ig-template>
+    <blockquote
+      class="instagram-media"
+      data-instgrm-permalink={`${url}?utm_source=ig_embed`}
+      data-instgrm-version="14"
+      style="background:#FFF;border:0;border-radius:24px;margin:0 auto;max-width:400px;min-width:280px;width:100%"
+    >
+      <a href={url} target="_blank" rel="noopener">Ver esta publicación en Instagram</a>
+    </blockquote>
+  </template>
+</div>
+
+<script>
+  type W = Window & { instgrm?: { Embeds: { process(): void } }; __igLoading?: Promise<void> }
+  function loadIg(): Promise<void> {
+    const w = window as W
+    if (w.instgrm) return Promise.resolve()
+    if (w.__igLoading) return w.__igLoading
+    w.__igLoading = new Promise((res, rej) => {
+      const s = document.createElement('script')
+      s.src = 'https://www.instagram.com/embed.js'
+      s.async = true
+      s.onload = () => res()
+      s.onerror = () => rej(new Error('instagram'))
+      document.head.appendChild(s)
+    })
+    return w.__igLoading
+  }
+  function initReels() {
+    document.querySelectorAll<HTMLElement>('[data-ig-reel]').forEach((root) => {
+      const btn = root.querySelector<HTMLButtonElement>('[data-ig-facade]')!
+      const box = root.querySelector<HTMLElement>('[data-ig-embed]')!
+      if (root.dataset.bound) return
+      root.dataset.bound = '1'
+      btn.addEventListener('click', async () => {
+        const tpl = root.querySelector<HTMLTemplateElement>('[data-ig-template]')!
+        box.replaceChildren(tpl.content.cloneNode(true))
+        box.classList.remove('hidden')
+        btn.classList.add('hidden')
+        try {
+          await loadIg()
+          ;(window as W).instgrm?.Embeds.process()
+        } catch {
+          /* el blockquote ya muestra el link de respaldo */
+        }
+      })
+    })
+  }
+  document.addEventListener('astro:page-load', initReels)
+</script>

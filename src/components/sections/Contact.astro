@@ -1,0 +1,39 @@
+---
+import { site } from '../../data/site'
+import Icon from '../ui/Icon.astro'
+import SectionHeader from '../ui/SectionHeader.astro'
+
+interface Props {
+  heading: string
+  subtext: string
+}
+const { heading, subtext } = Astro.props
+---
+
+<section class="bg-background px-5 py-24 sm:px-8 md:py-28" aria-labelledby="contacto-title">
+  <SectionHeader heading={heading} subtext={subtext} id="contacto-title" />
+  <ul class="mx-auto mt-12 grid max-w-3xl gap-4 sm:grid-cols-2">
+    {
+      site.contacts.map((c, i) => (
+        <li class="reveal liquid-glass rounded-3xl p-6 md:p-7" style={`--d:${i * 0.1}s`}>
+          <p class="font-heading text-2xl font-semibold uppercase tracking-wide">{c.name}</p>
+          <p class="mt-1 font-heading text-xl font-medium tabular-nums text-olive">{c.phone}</p>
+          <div class="mt-5 flex flex-wrap gap-2">
+            <a href={c.tel} class="btn btn-forest px-5 py-3 text-xs" aria-label={`Llamar a ${c.name}`}>
+              <Icon name="phone" /> Llamar
+            </a>
+            <a
+              href={c.whatsapp}
+              target="_blank"
+              rel="noopener"
+              class="btn bg-olive/12 px-5 py-3 text-xs text-forest hover:bg-olive/20"
+              aria-label={`Escribir por WhatsApp a ${c.name}`}
+            >
+              <Icon name="whatsapp" /> WhatsApp
+            </a>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</section>

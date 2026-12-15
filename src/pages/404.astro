@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import Eyebrow from '../components/ui/Eyebrow.astro'
+import Icon from '../components/ui/Icon.astro'
+---
+
+<BaseLayout title="Página no encontrada" noIndex>
+  <section class="section-dark relative isolate flex min-h-[80svh] items-center justify-center overflow-hidden px-5 pb-20 pt-36 text-center">
+    <svg class="absolute inset-0 -z-10 size-full" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true" fill="none">
+      <path d="M-20 480 C 160 380, 300 520, 470 430 S 640 300, 560 240" stroke="hsl(40 49% 44% / .5)" stroke-width="4" stroke-dasharray="2 14" stroke-linecap="round"></path>
+      <path d="M560 240 C 520 200, 620 170, 700 200" stroke="hsl(40 49% 44% / .25)" stroke-width="4" stroke-dasharray="2 14" stroke-linecap="round"></path>
+      <circle cx="560" cy="240" r="7" fill="hsl(194 70% 45%)"></circle>
+    </svg>
+    <div class="max-w-2xl">
+      <div class="hero-in"><Eyebrow text="ERROR 404" tone="gold" /></div>
+      <h1 class="hero-in mt-5 font-heading text-[clamp(3rem,10vw,6rem)] font-bold uppercase leading-[0.92] text-cream" style="--d:.12s">
+        TE SALISTE DE LA RUTA
+      </h1>
+      <p class="hero-in mx-auto mt-6 max-w-md text-base leading-relaxed text-cream/80 md:text-lg" style="--d:.25s">
+        Esta página no existe. Vuelve al inicio para seguir el recorrido.
+      </p>
+      <a href="/" class="hero-in btn btn-gold mt-10 px-9 py-4 text-base" style="--d:.38s">
+        Volver al inicio <Icon name="arrow-up-right" class="arrow" />
+      </a>
+    </div>
+  </section>
+</BaseLayout>

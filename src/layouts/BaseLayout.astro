@@ -1,0 +1,111 @@
+---
+import { ClientRouter } from 'astro:transitions'
+import '../styles/global.css'
+import { site, cld } from '../data/site'
+import Navbar from '../components/Navbar.astro'
+import Footer from '../components/Footer.astro'
+
+interface Props {
+  title: string
+  description?: string
+  ogImage?: string
+  noIndex?: boolean
+  jsonLd?: Record<string, unknown>
+}
+
+const { title, description = site.description, ogImage = site.ogImage, noIndex = false, jsonLd } = Astro.props
+const fullTitle = `${title} | ${site.name}`
+const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).toString()
+const og = new URL(ogImage, Astro.site ?? site.url).toString()
+const favicon = cld(site.logo, 'c_pad,b_rgb:F8F5E7,w_64,h_64,f_png')
+const appleIcon = cld(site.logo, 'c_pad,b_rgb:F8F5E7,w_180,h_180,f_png')
+---
+
+<!doctype html>
+<html lang="es-CR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noIndex && <meta name="robots" content="noindex, follow" />}
+    <meta name="theme-color" content="#173D29" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_CR" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={og} />
+
+    <link rel="icon" type="image/png" sizes="64x64" href={favicon} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href={appleIcon} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap"
+    />
+
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+
+    <script is:inline>
+      document.documentElement.classList.add('js')
+    </script>
+    <ClientRouter />
+    <slot name="head" />
+  </head>
+  <body class="paper">
+    <a
+      href="#contenido"
+      class="sr-only z-[60] rounded-full bg-forest px-5 py-3 font-semibold text-cream focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+      >Saltar al contenido</a
+    >
+    <Navbar />
+    <main id="contenido">
+      <slot />
+    </main>
+    <Footer />
+
+    <script>
+      // Reveal al hacer scroll (re-ejecutado en cada navegación con ClientRouter)
+      let io: IntersectionObserver | undefined
+      function initReveal() {
+        io?.disconnect()
+        document.documentElement.classList.add('js')
+        const els = document.querySelectorAll<HTMLElement>('.reveal:not(.visible)')
+        if (!('IntersectionObserver' in window)) {
+          els.forEach((el) => el.classList.add('visible'))
+          return
+        }
+        io = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries)
+              if (e.isIntersecting) {
+                e.target.classList.add('visible')
+                io?.unobserve(e.target)
+              }
+          },
+          { rootMargin: '0px 0px -8% 0px' },
+        )
+        els.forEach((el) => io!.observe(el))
+      }
+      document.addEventListener('astro:page-load', initReveal)
+      document.addEventListener('astro:before-swap', () => io?.disconnect())
+      // ClientRouter reemplaza los atributos de <html>: volver a marcar JS antes del primer pintado
+      document.addEventListener('astro:after-swap', () => document.documentElement.classList.add('js'))
+    </script>
+  </body>
+</html>

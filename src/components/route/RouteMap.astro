@@ -1,0 +1,701 @@
+---
+/**
+ * Mapa de la ruta con MapLibre GL JS (carga diferida al entrar en pantalla)
+ * + perfil de elevación sincronizado (variant 'full').
+ * Todos los datos se calculan en build desde el GPX (src/lib/route.ts).
+ */
+import fs from 'node:fs'
+import path from 'node:path'
+import { loadRoute, routeSilhouette } from '../../lib/route'
+import { site } from '../../data/site'
+import { pois, poiLabels, type PoiType } from '../../data/route/pois'
+import Icon from '../ui/Icon.astro'
+
+interface Props {
+  id: string
+  variant?: 'compact' | 'full'
+  showProfile?: boolean
+}
+const { id, variant = 'compact', showProfile = variant === 'full' } = Astro.props
+const data = loadRoute(site.route.gpx)
+const silhouette = routeSilhouette(data, 400, 300, 30)
+// El botón de descarga solo aparece si el GPX está copiado en public/
+const gpxPublic = fs.existsSync(path.join(process.cwd(), 'public', site.route.gpx))
+
+const fmt = (n: number, d = 1) => n.toLocaleString('es-CR', { maximumFractionDigits: d, minimumFractionDigits: d })
+const chips =
+  variant === 'full'
+    ? [
+        { label: 'Distancia', value: `${fmt(data.stats.distanceKm)} km` },
+        { label: 'Desnivel +', value: `${data.stats.gain} m` },
+        { label: 'Altura máx.', value: `${data.stats.maxEle} m` },
+        { label: 'Altura mín.', value: `${data.stats.minEle} m` },
+        { label: 'Terreno', value: site.route.terrain },
+        { label: 'Nivel', value: site.route.level },
+      ]
+    : [
+        { label: 'Distancia', value: `${fmt(data.stats.distanceKm)} km` },
+        { label: 'Desnivel +', value: `${data.stats.gain} m` },
+        { label: 'Tipo', value: 'Carrera y caminata' },
+      ]
+
+const startPoi = pois.find((p) => p.type === 'salida')
+const startLngLat = site.event.start
+  ? [site.event.start.lng, site.event.start.lat]
+  : startPoi
+    ? startPoi.lngLat
+    : data.start
+const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${startLngLat[1]},${startLngLat[0]}`
+
+const poiStyle: Record<PoiType, { icon: string; cls: string }> = {
+  salida: { icon: 'flag', cls: 'bg-forest text-cream' },
+  meta: { icon: 'flag', cls: 'bg-forest text-cream' },
+  hidratacion: { icon: 'droplet', cls: 'bg-accent-2 text-cream' },
+  asistencia: { icon: 'life-buoy', cls: 'bg-olive text-cream' },
+  desayuno: { icon: 'coffee', cls: 'bg-accent text-cream' },
+}
+const legendTypes = (Object.keys(poiLabels) as PoiType[]).filter((t) => pois.some((p) => p.type === t))
+
+// Perfil de elevación (SVG con preserveAspectRatio none; ejes en HTML)
+const PW = 1000
+const PH = 200
+const minE = Math.floor((data.stats.minEle - 5) / 10) * 10
+const maxE = Math.ceil((data.stats.maxEle + 5) / 10) * 10
+const total = data.profile[data.profile.length - 1].d
+const px = (d: number) => (d / total) * PW
+const py = (e: number) => PH - ((e - minE) / (maxE - minE)) * PH
+const line = data.profile.map((p, i) => `${i ? 'L' : 'M'}${px(p.d).toFixed(1)} ${py(p.ele).toFixed(1)}`).join('')
+const area = `${line}L${PW} ${PH}L0 ${PH}Z`
+const yTicks = [minE, Math.round((minE + maxE) / 2), maxE]
+const xTicks = Array.from({ length: Math.floor(total) + 1 }, (_, i) => i)
+
+const clientData = {
+  geojson: data.geojson,
+  bounds: data.bounds,
+  kmMarks: data.kmMarks,
+  start: data.start,
+  end: data.end,
+  profile: showProfile ? data.profile : [],
+  pois: pois.map((p) => ({ ...p, typeLabel: poiLabels[p.type], icon: poiStyle[p.type] })),
+  variant,
+  maxE,
+  minE,
+  total,
+}
+---
+
+<div class="route-map" data-route-map={id}>
+  <ul class="mb-5 flex flex-wrap justify-center gap-2.5" aria-label="Datos de la ruta">
+    {
+      chips.map((c) => (
+        <li class="liquid-glass flex items-baseline gap-2 rounded-full px-4 py-2.5">
+          <span class="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-olive">{c.label}</span>
+          <span class="font-heading text-lg font-bold leading-none">{c.value}</span>
+        </li>
+      ))
+    }
+  </ul>
+
+  <div
+    class:list={[
+      'liquid-glass relative overflow-hidden rounded-[2rem]',
+      variant === 'full' ? 'h-[70svh] max-h-[640px] min-h-[420px]' : 'h-[360px] md:h-[440px]',
+    ]}
+  >
+    <div class="map-ph absolute inset-0 grid place-items-center" data-map-placeholder>
+      <svg viewBox="0 0 400 300" class="h-3/4 w-3/4" aria-hidden="true" fill="none">
+        <path d={silhouette} stroke="#F8F5E7" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"></path>
+        <path d={silhouette} stroke="#08627E" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      </svg>
+      <p class="absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full bg-background/85 px-4 py-2 text-sm font-semibold text-foreground/80" data-map-status>
+        Cargando mapa…
+      </p>
+    </div>
+    <!-- Wrapper: maplibre-gl.css sets .maplibregl-map{position:relative} unlayered, which beats Tailwind's absolute -->
+    <div class="absolute inset-0">
+      <div class="h-full w-full" data-map-canvas role="region" aria-label="Mapa interactivo de la ruta"></div>
+    </div>
+  </div>
+
+  {
+    legendTypes.length > 0 && (
+      <ul class="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm" aria-label="Leyenda">
+        {legendTypes.map((t) => (
+          <li class="flex items-center gap-2">
+            <span class:list={['grid size-6 place-items-center rounded-full', poiStyle[t].cls]}>
+              <Icon name={poiStyle[t].icon} class="size-3.5" />
+            </span>
+            {poiLabels[t]}
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
+  {
+    variant === 'full' && (
+      <div class="mt-5 flex flex-wrap justify-center gap-2.5">
+        <button type="button" class="btn liquid-glass-strong px-5 py-3 text-[0.75rem] text-foreground" data-map-recenter>
+          <Icon name="locate-fixed" /> Recentrar ruta
+        </button>
+        <button type="button" class="btn liquid-glass-strong px-5 py-3 text-[0.75rem] text-foreground" data-map-fullscreen>
+          <Icon name="maximize" /> Pantalla completa
+        </button>
+        {gpxPublic && <a href={`/${site.route.gpx}`} download class="btn liquid-glass-strong px-5 py-3 text-[0.75rem] text-foreground">
+          <Icon name="download" /> Descargar GPX
+        </a>}
+        <a href={mapsUrl} target="_blank" rel="noopener" class="btn btn-forest px-5 py-3 text-[0.75rem]">
+          <Icon name="navigation" /> Abrir salida en Google Maps
+        </a>
+      </div>
+    )
+  }
+
+  {
+    showProfile && (
+      <figure class="liquid-glass mt-8 rounded-[2rem] p-5 md:p-7">
+        <figcaption class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+          <span class="font-heading text-xl font-semibold uppercase tracking-wide">Perfil de elevación</span>
+          <span class="text-xs text-foreground/65">Pasa el dedo o el cursor · flechas ← → con el teclado</span>
+        </figcaption>
+        <div class="flex gap-3">
+          <div class="relative w-9 shrink-0 text-right text-[0.7rem] font-semibold tabular-nums text-foreground/60" aria-hidden="true">
+            {yTicks.map((t) => (
+              <span class="absolute right-0 -translate-y-1/2" style={`top:${(py(t) / PH) * 100}%`}>
+                {t} m
+              </span>
+            ))}
+          </div>
+          <div class="min-w-0 flex-1">
+            <div
+              class="profile relative h-40 touch-none select-none md:h-52"
+              tabindex="0"
+              role="img"
+              aria-label={`Perfil de elevación: ${fmt(data.stats.distanceKm)} km, desnivel positivo ${data.stats.gain} m, altura entre ${data.stats.minEle} y ${data.stats.maxEle} m`}
+              data-profile
+            >
+              <svg viewBox={`0 0 ${PW} ${PH}`} preserveAspectRatio="none" class="absolute inset-0 size-full overflow-visible" aria-hidden="true">
+                {yTicks.map((t) => (
+                  <line x1="0" x2={PW} y1={py(t)} y2={py(t)} stroke="hsl(80 27% 32% / .18)" stroke-dasharray="4 6" vector-effect="non-scaling-stroke" />
+                ))}
+                <path d={area} fill="hsl(80 27% 32% / .16)" />
+                <path d={line} fill="none" stroke="var(--color-forest)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" />
+              </svg>
+              <div class="pointer-events-none absolute inset-y-0 hidden w-px bg-accent-2" data-profile-line />
+              <div class="pointer-events-none absolute hidden size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-cream bg-accent-2 shadow" data-profile-dot />
+              <div
+                class="pointer-events-none absolute -top-2 hidden -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-full bg-forest px-3 py-1.5 text-xs font-semibold text-cream shadow-lg"
+                data-profile-tip
+              />
+            </div>
+            <div class="relative mt-2 h-4 text-[0.7rem] font-semibold tabular-nums text-foreground/60" aria-hidden="true">
+              {xTicks.map((k) => (
+                <span class="absolute -translate-x-1/2" style={`left:${(k / total) * 100}%`}>
+                  {k}
+                </span>
+              ))}
+              <span class="absolute right-0 translate-x-full pl-2">km</span>
+            </div>
+          </div>
+        </div>
+        <p class="sr-only" aria-live="polite" data-profile-sr />
+      </figure>
+    )
+  }
+
+  <script type="application/json" id={`route-data-${id}`} set:html={JSON.stringify(clientData)} />
+  <template data-poi-icons>
+    {
+      (Object.keys(poiStyle) as PoiType[]).map((t) => (
+        <span data-icon={t}>
+          <Icon name={poiStyle[t].icon} class="size-4" />
+        </span>
+      ))
+    }
+  </template>
+</div>
+
+<script>
+  import type { Map as MLMap, GeoJSONSource, Popup, Marker } from 'maplibre-gl'
+  // Solo URLs (strings): nada de MapLibre entra al bundle inicial ni al <head>
+  import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
+  import cssUrl from 'maplibre-gl/dist/maplibre-gl.css?url'
+
+  function loadCss(): Promise<void> {
+    if (document.querySelector('link[data-maplibre-css]')) return Promise.resolve()
+    return new Promise((res) => {
+      const l = document.createElement('link')
+      l.rel = 'stylesheet'
+      l.href = cssUrl
+      l.dataset.maplibreCss = ''
+      l.onload = () => res()
+      l.onerror = () => res()
+      document.head.appendChild(l)
+    })
+  }
+
+  type Data = {
+    geojson: GeoJSON.Feature<GeoJSON.LineString>
+    bounds: [[number, number], [number, number]]
+    kmMarks: { km: number; lngLat: [number, number] }[]
+    start: [number, number]
+    end: [number, number]
+    profile: { d: number; ele: number; lng: number; lat: number }[]
+    pois: {
+      id: string
+      type: string
+      name: string
+      km: number
+      lngLat: [number, number]
+      description: string
+      typeLabel: string
+      icon: { icon: string; cls: string }
+    }[]
+    variant: 'compact' | 'full'
+    maxE: number
+    minE: number
+    total: number
+  }
+
+  type Instance = { map?: MLMap; io?: IntersectionObserver; ac: AbortController }
+  type W = Window & { __routeMaps?: Record<string, Instance> }
+
+  const STYLE = 'https://tiles.openfreemap.org/styles/liberty'
+  const ATTRIB =
+    '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'
+  const LOCALE = {
+    'NavigationControl.ZoomIn': 'Acercar',
+    'NavigationControl.ZoomOut': 'Alejar',
+    'NavigationControl.ResetBearing': 'Orientar al norte',
+    'FullscreenControl.Enter': 'Pantalla completa',
+    'FullscreenControl.Exit': 'Salir de pantalla completa',
+    'AttributionControl.ToggleAttribution': 'Mostrar atribución',
+    'AttributionControl.MapFeedback': 'Reportar un error del mapa',
+    'CooperativeGesturesHandler.WindowsHelpText': 'Usa Ctrl + rueda para hacer zoom en el mapa',
+    'CooperativeGesturesHandler.MacHelpText': 'Usa ⌘ + rueda para hacer zoom en el mapa',
+    'CooperativeGesturesHandler.MobileHelpText': 'Usa dos dedos para mover el mapa',
+    'Popup.Close': 'Cerrar',
+    'ScaleControl.Meters': 'm',
+    'ScaleControl.Kilometers': 'km',
+  }
+
+  const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  function hasWebGL() {
+    try {
+      const c = document.createElement('canvas')
+      return !!(c.getContext('webgl2') || c.getContext('webgl'))
+    } catch {
+      return false
+    }
+  }
+
+  /** Flecha de sentido dibujada en canvas (forest sobre halo crema). */
+  function arrowImage() {
+    const s = 2
+    const c = document.createElement('canvas')
+    c.width = c.height = 20 * s
+    const ctx = c.getContext('2d')!
+    ctx.scale(s, s)
+    ctx.lineCap = 'round'
+    ctx.lineJoin = 'round'
+    ctx.beginPath()
+    ctx.moveTo(7, 5)
+    ctx.lineTo(13, 10)
+    ctx.lineTo(7, 15)
+    ctx.strokeStyle = '#F8F5E7'
+    ctx.lineWidth = 5
+    ctx.stroke()
+    ctx.strokeStyle = '#173D29'
+    ctx.lineWidth = 2.4
+    ctx.stroke()
+    return { data: ctx.getImageData(0, 0, c.width, c.height), pixelRatio: s }
+  }
+
+  async function mount(root: HTMLElement, data: Data, inst: Instance) {
+    const status = root.querySelector<HTMLElement>('[data-map-status]')!
+    const ph = root.querySelector<HTMLElement>('[data-map-placeholder]')!
+    const canvas = root.querySelector<HTMLElement>('[data-map-canvas]')!
+    if (!hasWebGL()) {
+      status.textContent = 'Tu navegador no puede mostrar el mapa interactivo. Descarga el GPX.'
+      return
+    }
+    const [ml] = await Promise.all([import('maplibre-gl'), loadCss()])
+    if (inst.ac.signal.aborted) return
+    ml.setWorkerUrl(workerUrl)
+    const { Map, NavigationControl, FullscreenControl, AttributionControl, ScaleControl, Marker, Popup } = ml
+
+    const map = new Map({
+      container: canvas,
+      style: STYLE,
+      bounds: data.bounds,
+      fitBoundsOptions: { padding: 48 },
+      cooperativeGestures: true,
+      attributionControl: false,
+      maxZoom: 18,
+      pitchWithRotate: false,
+      dragRotate: false,
+      touchPitch: false,
+      locale: LOCALE,
+    })
+    inst.map = map
+    map.touchZoomRotate.disableRotation()
+    map.keyboard.disableRotation()
+
+    map.addControl(new NavigationControl({ showCompass: false }), 'top-right')
+    if (data.variant === 'compact') map.addControl(new FullscreenControl({ container: canvas.parentElement!.parentElement! }), 'top-right')
+    map.addControl(new AttributionControl({ compact: true, customAttribution: ATTRIB }), 'bottom-right')
+    map.addControl(new ScaleControl({ unit: 'metric' }), 'bottom-left')
+
+    const fit = () =>
+      map.fitBounds(data.bounds, { padding: 48, duration: reduceMotion() ? 0 : 900 })
+
+    // Botón propio "Recentrar" dentro del mapa
+    const recenterCtrl = {
+      _el: null as HTMLElement | null,
+      onAdd() {
+        const el = document.createElement('div')
+        el.className = 'maplibregl-ctrl maplibregl-ctrl-group'
+        el.innerHTML =
+          '<button type="button" aria-label="Recentrar ruta" title="Recentrar ruta" style="display:grid;place-items:center"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#173D29" stroke-width="2" stroke-linecap="round"><line x1="2" x2="5" y1="12" y2="12"/><line x1="19" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="5"/><line x1="12" x2="12" y1="19" y2="22"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></svg></button>'
+        el.querySelector('button')!.addEventListener('click', fit)
+        this._el = el
+        return el
+      },
+      onRemove() {
+        this._el?.remove()
+      },
+    }
+    map.addControl(recenterCtrl, 'top-right')
+
+    const { signal } = inst.ac
+    root.querySelector('[data-map-recenter]')?.addEventListener('click', fit, { signal })
+    root.querySelector('[data-map-fullscreen]')?.addEventListener(
+      'click',
+      () => {
+        const el = canvas.parentElement!.parentElement!
+        if (document.fullscreenElement) document.exitFullscreen()
+        else el.requestFullscreen?.().then(() => map.resize())
+      },
+      { signal },
+    )
+    document.addEventListener('fullscreenchange', () => setTimeout(() => map.resize(), 50), { signal })
+
+    map.on('load', () => {
+      // Compact attribution starts expanded; on phones it covers the bottom third of the map.
+      if (canvas.clientWidth < 640) {
+        canvas.querySelector('.maplibregl-ctrl-attrib.maplibregl-compact-show')?.classList.remove('maplibregl-compact-show')
+      }
+      ph.style.transition = 'opacity .5s'
+      ph.style.opacity = '0'
+      setTimeout(() => ph.remove(), 520)
+
+      map.addSource('route', { type: 'geojson', data: data.geojson, lineMetrics: true })
+      map.addLayer({
+        id: 'route-casing',
+        type: 'line',
+        source: 'route',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': '#F8F5E7', 'line-width': 9, 'line-opacity': 0.9 },
+      })
+      map.addLayer({
+        id: 'route-line',
+        type: 'line',
+        source: 'route',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': '#08627E', 'line-width': 5 },
+      })
+
+      if (data.variant === 'full' && !reduceMotion()) {
+        const gold = '#A68139'
+        const clear = 'rgba(166,129,57,0)'
+        map.addLayer({
+          id: 'route-progress',
+          type: 'line',
+          source: 'route',
+          layout: { 'line-cap': 'round', 'line-join': 'round' },
+          paint: { 'line-width': 5, 'line-gradient': ['step', ['line-progress'], gold, 0.001, clear] },
+        })
+        const t0 = performance.now()
+        const step = (now: number) => {
+          if (signal.aborted || !map.getLayer('route-progress')) return
+          const p = Math.min(1, (now - t0) / 1800)
+          const e = 1 - Math.pow(1 - p, 3)
+          map.setPaintProperty('route-progress', 'line-gradient', [
+            'step',
+            ['line-progress'],
+            gold,
+            Math.max(0.001, e),
+            clear,
+          ])
+          if (p < 1) requestAnimationFrame(step)
+          else
+            setTimeout(() => {
+              if (map.getLayer('route-progress')) map.setPaintProperty('route-progress', 'line-opacity', 0)
+            }, 600)
+        }
+        requestAnimationFrame(step)
+      }
+
+      const arrow = arrowImage()
+      map.addImage('route-arrow', arrow.data, { pixelRatio: arrow.pixelRatio })
+      map.addLayer({
+        id: 'route-arrows',
+        type: 'symbol',
+        source: 'route',
+        layout: {
+          'symbol-placement': 'line',
+          'symbol-spacing': 120,
+          'icon-image': 'route-arrow',
+          'icon-size': 0.9,
+          'icon-allow-overlap': true,
+          'icon-rotation-alignment': 'map',
+        },
+      })
+
+      // cursor sincronizado con el perfil
+      map.addSource('cursor', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
+      map.addLayer({
+        id: 'cursor',
+        type: 'circle',
+        source: 'cursor',
+        paint: {
+          'circle-radius': 7,
+          'circle-color': '#08627E',
+          'circle-stroke-color': '#F8F5E7',
+          'circle-stroke-width': 3,
+        },
+      })
+    })
+
+    // Marcadores de km
+    const markers: Marker[] = []
+    for (const k of data.kmMarks) {
+      const el = document.createElement('div')
+      el.className = 'km-mark'
+      el.textContent = String(k.km)
+      el.setAttribute('aria-hidden', 'true')
+      markers.push(new Marker({ element: el }).setLngLat(k.lngLat).addTo(map))
+    }
+
+    // Salida / meta si no hay POIs propios
+    const tpl = root.querySelector<HTMLTemplateElement>('[data-poi-icons]')!
+    const iconFor = (type: string) =>
+      tpl.content.querySelector(`[data-icon="${type}"]`)?.innerHTML ?? ''
+
+    const popups: Record<string, { popup: Popup; marker: Marker }> = {}
+    const poiList = data.pois.length
+      ? data.pois
+      : [
+          { id: '_start', type: 'salida', name: 'Salida', km: 0, lngLat: data.start, description: '', typeLabel: 'Salida', icon: { icon: 'flag', cls: 'bg-forest text-cream' } },
+        ]
+    for (const p of poiList) {
+      const el = document.createElement('button')
+      el.type = 'button'
+      el.className = `poi-mark ${p.icon.cls}`
+      el.setAttribute('aria-label', `${p.typeLabel}: ${p.name}, kilómetro ${p.km}`)
+      el.innerHTML = iconFor(p.type)
+      const popup = new Popup({ offset: 20, closeButton: true, maxWidth: '260px' }).setHTML(
+        `<p style="font-family:var(--font-heading);font-weight:600;font-size:1.1rem;text-transform:uppercase;letter-spacing:.03em;line-height:1.1">${p.name}</p><p style="margin-top:2px;font-size:.78rem;font-weight:600;color:#59683C">Km ${p.km.toLocaleString('es-CR')}</p>${p.description ? `<p style="margin-top:6px;font-size:.85rem;line-height:1.45">${p.description}</p>` : ''}`,
+      )
+      const marker = new Marker({ element: el }).setLngLat(p.lngLat).setPopup(popup).addTo(map)
+      popups[p.id] = { popup, marker }
+    }
+
+    // Lista "Puntos clave": volar al punto
+    document.addEventListener(
+      'click',
+      (e) => {
+        const b = (e.target as HTMLElement).closest<HTMLElement>('[data-poi-fly]')
+        if (!b) return
+        const entry = popups[b.dataset.poiFly!]
+        if (!entry) return
+        root.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'center' })
+        const center = entry.marker.getLngLat()
+        if (reduceMotion()) map.jumpTo({ center, zoom: 16 })
+        else map.flyTo({ center, zoom: 16, speed: 1.2 })
+        if (!entry.popup.isOpen()) entry.marker.togglePopup()
+      },
+      { signal },
+    )
+
+    // Perfil sincronizado
+    const prof = root.querySelector<HTMLElement>('[data-profile]')
+    if (prof && data.profile.length) setupProfile(root, prof, data, map, signal)
+  }
+
+  function setupProfile(root: HTMLElement, prof: HTMLElement, data: Data, map: MLMap | null, signal: AbortSignal) {
+    const lineEl = root.querySelector<HTMLElement>('[data-profile-line]')!
+    const dot = root.querySelector<HTMLElement>('[data-profile-dot]')!
+    const tip = root.querySelector<HTMLElement>('[data-profile-tip]')!
+    const sr = root.querySelector<HTMLElement>('[data-profile-sr]')!
+    const pts = data.profile
+    let idx = 0
+    const fmtKm = (n: number) => n.toLocaleString('es-CR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+
+    const setCursor = (p: (typeof pts)[number] | null) => {
+      if (!map || !map.getSource('cursor')) return
+      ;(map.getSource('cursor') as GeoJSONSource).setData({
+        type: 'FeatureCollection',
+        features: p ? [{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [p.lng, p.lat] } }] : [],
+      })
+    }
+
+    const show = (i: number, announce = false) => {
+      idx = Math.max(0, Math.min(pts.length - 1, i))
+      const p = pts[idx]
+      const x = (p.d / data.total) * 100
+      const y = (1 - (p.ele - data.minE) / (data.maxE - data.minE)) * 100
+      for (const el of [lineEl, dot, tip]) el.classList.remove('hidden')
+      lineEl.style.left = `${x}%`
+      dot.style.left = `${x}%`
+      dot.style.top = `${y}%`
+      tip.style.left = `${Math.min(88, Math.max(12, x))}%`
+      tip.textContent = `Km ${fmtKm(p.d)} · ${p.ele} m`
+      if (announce) sr.textContent = tip.textContent
+      setCursor(p)
+    }
+    const hide = () => {
+      for (const el of [lineEl, dot, tip]) el.classList.add('hidden')
+      setCursor(null)
+    }
+    const fromX = (clientX: number) => {
+      const r = prof.getBoundingClientRect()
+      const d = ((clientX - r.left) / r.width) * data.total
+      let best = 0
+      let bd = Infinity
+      for (let i = 0; i < pts.length; i++) {
+        const dd = Math.abs(pts[i].d - d)
+        if (dd < bd) {
+          bd = dd
+          best = i
+        }
+      }
+      show(best)
+    }
+    prof.addEventListener('pointermove', (e) => fromX(e.clientX), { signal })
+    prof.addEventListener('pointerdown', (e) => fromX(e.clientX), { signal })
+    prof.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && hide(), { signal })
+    prof.addEventListener(
+      'keydown',
+      (e) => {
+        const n = e.shiftKey ? 10 : 1
+        if (e.key === 'ArrowRight') show(idx + n, true)
+        else if (e.key === 'ArrowLeft') show(idx - n, true)
+        else if (e.key === 'Home') show(0, true)
+        else if (e.key === 'End') show(pts.length - 1, true)
+        else if (e.key === 'Escape') hide()
+        else return
+        e.preventDefault()
+      },
+      { signal },
+    )
+    prof.addEventListener('blur', hide, { signal })
+  }
+
+  function initRouteMaps() {
+    const w = window as W
+    for (const inst of Object.values(w.__routeMaps ?? {})) {
+      inst.ac.abort()
+      inst.io?.disconnect()
+      inst.map?.remove()
+    }
+    w.__routeMaps = {}
+
+    document.querySelectorAll<HTMLElement>('[data-route-map]').forEach((root) => {
+      const id = root.dataset.routeMap!
+      const json = document.getElementById(`route-data-${id}`)
+      if (!json) return
+      const data = JSON.parse(json.textContent || '{}') as Data
+      const inst: Instance = { ac: new AbortController() }
+      w.__routeMaps![id] = inst
+
+      // El perfil funciona aunque el mapa todavía no haya cargado
+      const prof = root.querySelector<HTMLElement>('[data-profile]')
+      if (prof && data.profile.length) setupProfile(root, prof, data, null, inst.ac.signal)
+
+      inst.io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            inst.io?.disconnect()
+            // el perfil se re-vincula con el mapa dentro de mount()
+            if (prof) {
+              const fresh = new AbortController()
+              inst.ac.abort()
+              inst.ac = fresh
+            }
+            mount(root, data, inst).catch((err) => {
+              console.error(err)
+              const s = root.querySelector('[data-map-status]')
+              if (s) s.textContent = 'No se pudo cargar el mapa. Descarga el GPX.'
+            })
+          }
+        },
+        { rootMargin: '200px' },
+      )
+      inst.io.observe(root)
+    })
+  }
+
+  document.addEventListener('astro:page-load', initRouteMaps)
+  document.addEventListener('astro:before-swap', () => {
+    const w = window as W
+    for (const inst of Object.values(w.__routeMaps ?? {})) {
+      inst.ac.abort()
+      inst.io?.disconnect()
+      inst.map?.remove()
+    }
+    w.__routeMaps = {}
+  })
+</script>
+
+<style>
+  .map-ph {
+    background:
+      radial-gradient(ellipse at 30% 20%, hsl(80 27% 32% / 0.18), transparent 60%),
+      linear-gradient(160deg, hsl(47 46% 90%), hsl(60 22% 80%));
+  }
+  .route-map :global(.km-mark) {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 9999px;
+    background: #173d29;
+    color: #f8f5e7;
+    font: 700 11px/1 var(--font-body);
+    box-shadow:
+      0 0 0 2px #f8f5e7,
+      0 2px 6px rgba(23, 61, 41, 0.4);
+  }
+  .route-map :global(.poi-mark) {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9999px;
+    cursor: pointer;
+    box-shadow:
+      0 0 0 3px #f8f5e7,
+      0 4px 10px rgba(0, 0, 0, 0.28);
+  }
+  .route-map :global(.poi-mark.bg-forest) {
+    background: #173d29;
+    color: #f8f5e7;
+  }
+  .route-map :global(.poi-mark.bg-accent-2) {
+    background: #08627e;
+    color: #f8f5e7;
+  }
+  .route-map :global(.poi-mark.bg-olive) {
+    background: #59683c;
+    color: #f8f5e7;
+  }
+  .route-map :global(.poi-mark.bg-accent) {
+    background: #a68139;
+    color: #f8f5e7;
+  }
+  .profile:focus-visible {
+    outline-offset: 6px;
+  }
+</style>

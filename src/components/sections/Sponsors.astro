@@ -1,0 +1,84 @@
+---
+import { sponsors } from '../../data/sponsors'
+import Icon from '../ui/Icon.astro'
+import SectionHeader from '../ui/SectionHeader.astro'
+
+interface Props {
+  eyebrow?: string
+  heading?: string
+  subtext?: string
+  compact?: boolean
+  class?: string
+}
+const { eyebrow, heading, subtext, compact = false, class: cls = 'bg-card' } = Astro.props
+const principal = sponsors.filter((s) => s.tier === 'principal')
+const rest = sponsors.filter((s) => s.tier !== 'principal')
+---
+
+<section
+  class:list={['px-5 sm:px-8', compact ? 'py-14' : 'py-20 md:py-24', cls]}
+  aria-labelledby={heading ? 'sponsors-title' : undefined}
+  aria-label={heading ? undefined : 'Patrocinadores'}
+>
+  {heading && <SectionHeader eyebrow={eyebrow} heading={heading} subtext={subtext} id="sponsors-title" />}
+  {
+    !heading && (
+      <p class="mb-5 text-center text-xs font-semibold uppercase tracking-[0.18em] text-foreground/60">Patrocinan</p>
+    )
+  }
+  {
+    principal.length > 0 && !compact && (
+      <ul class="mx-auto mt-12 flex max-w-5xl flex-wrap justify-center gap-6">
+        {principal.map((s) => (
+          <li class="reveal">
+            <a
+              href={s.instagram}
+              target="_blank"
+              rel="noopener sponsored"
+              aria-label={`Instagram de ${s.name}`}
+              class="liquid-glass group grid h-28 w-60 place-items-center rounded-3xl p-6"
+            >
+              {s.logo ? (
+                <img src={s.logo} alt={s.name} class="h-16 object-contain grayscale transition group-hover:grayscale-0" loading="lazy" />
+              ) : (
+                <span class="font-semibold">@{s.handle}</span>
+              )}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+  <ul class:list={['mx-auto flex max-w-4xl flex-wrap justify-center gap-3 md:gap-4', heading ? 'mt-12' : '']}>
+    {
+      rest.map((s, i) => (
+        <li class="reveal" style={`--d:${i * 0.06}s`}>
+          <a
+            href={s.instagram}
+            target="_blank"
+            rel="noopener sponsored"
+            aria-label={`Instagram de ${s.name}`}
+            class:list={[
+              'liquid-glass group inline-flex items-center gap-2.5 transition-colors hover:text-accent-2',
+              s.logo ? 'rounded-2xl p-6' : 'rounded-full px-5 py-3',
+            ]}
+          >
+            {s.logo ? (
+              <img
+                src={s.logo}
+                alt={s.name}
+                class="h-12 object-contain opacity-70 grayscale transition group-hover:opacity-100 group-hover:grayscale-0 md:h-14"
+                loading="lazy"
+              />
+            ) : (
+              <>
+                <Icon name="instagram" class="size-4.5 text-olive transition-colors group-hover:text-accent-2" />
+                <span class="text-[0.9rem] font-semibold">@{s.handle}</span>
+              </>
+            )}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>

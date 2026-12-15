@@ -1,0 +1,85 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { site } from '../data/site'
+import PageHero from '../components/sections/PageHero.astro'
+import RouteMap from '../components/route/RouteMap.astro'
+import PoiList from '../components/route/PoiList.astro'
+import InstagramReel from '../components/sections/InstagramReel.astro'
+import FeaturesGrid from '../components/sections/FeaturesGrid.astro'
+import CtaBanner from '../components/sections/CtaBanner.astro'
+import SectionHeader from '../components/ui/SectionHeader.astro'
+import Icon from '../components/ui/Icon.astro'
+
+const ready = site.route.ready
+// TODO: validar el reglamento con el organizador antes de publicar.
+const rules = [
+  { icon: 'signpost', title: 'Respeta la ruta marcada', text: 'Sigue la señalización en todo el recorrido.' },
+  { icon: 'alarm-clock', title: 'Llega con tiempo', text: 'La salida es a las 7:00 a. m. en punto.' },
+  { icon: 'droplet', title: 'Hidrátate', text: 'Usa los puestos de asistencia de la ruta.' },
+  { icon: 'leaf', title: 'Cuida el entorno', text: 'No dejes basura en el camino.' },
+  { icon: 'traffic-cone', title: 'Atención al tránsito', text: 'Sigue las indicaciones del staff en los cruces.' },
+  { icon: 'heart-pulse', title: 'Conoce tus límites', text: 'Ve a tu ritmo y pide ayuda si la necesitas.' },
+]
+---
+
+<BaseLayout
+  title="La ruta"
+  description="Mapa interactivo de la ruta de 7 km de la Carrera y Caminata Pueblo Viejo en Nicoya: recorrido, perfil de elevación y puntos de asistencia."
+>
+  <PageHero
+    eyebrow="MAPA Y PERFIL DE LA RUTA"
+    heading="7 KM POR PUEBLO VIEJO"
+    subtext={
+      ready
+        ? 'Recorre el mapa, revisa la altimetría y ubica los puntos clave antes del domingo.'
+        : 'Estamos terminando de trazar el recorrido. Mientras tanto, mira la ruta en video y repasa el reglamento.'
+    }
+    breadcrumb={[{ label: 'Inicio', href: '/' }, { label: 'La ruta' }]}
+  />
+
+  {
+    ready ? (
+      <section class="bg-background px-4 py-16 sm:px-8 md:py-24" aria-label="Mapa de la ruta">
+        {site.route.demo && (
+          <p class="mx-auto mb-6 max-w-3xl rounded-2xl bg-accent/15 px-5 py-3 text-center text-sm font-semibold text-accent-ink">
+            Ruta de ejemplo (sintética) — solo para pruebas.
+          </p>
+        )}
+        <div class="mx-auto max-w-6xl">
+          <RouteMap id="ruta" variant="full" />
+        </div>
+        <div class="mx-auto mt-16 max-w-6xl">
+          <InstagramReel />
+        </div>
+      </section>
+    ) : (
+      <section class="bg-background px-5 py-24 sm:px-8 md:py-32" aria-labelledby="ruta-pendiente">
+        <SectionHeader
+          eyebrow="RUTA EN PREPARACIÓN"
+          heading="EL MAPA INTERACTIVO VIENE PRONTO"
+          subtext="Mientras tanto, mira el recorrido en video."
+          id="ruta-pendiente"
+        />
+        <div class="reveal mt-12">
+          <InstagramReel />
+        </div>
+        <div class="reveal mt-8 text-center">
+          <a href={site.social.instagram.url} target="_blank" rel="noopener" class="btn btn-forest px-8 py-4 text-sm">
+            <Icon name="instagram" /> Seguir en Instagram
+          </a>
+        </div>
+      </section>
+    )
+  }
+
+  {ready && <PoiList heading="PUNTOS CLAVE" />}
+
+  <FeaturesGrid eyebrow="ANTES DE SALIR" heading="REGLAMENTO BÁSICO" items={rules} layout="grid3" id="reglamento-title" />
+
+  <CtaBanner
+    eyebrow="¿YA CONOCES LA RUTA?"
+    heading="AHORA SOLO FALTAS TÚ"
+    subtext="Inscríbete y prepárate para el 27 de diciembre."
+    primary={{ label: 'Inscríbete ahora', href: '/inscribete' }}
+  />
+</BaseLayout>

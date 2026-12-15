@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://carrera-pueblo-viejo.pages.dev/sitemap-index.xml

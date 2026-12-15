@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-15T00:00:00Z",
+  "title": "Design System: Carrera y Caminata Pueblo Viejo 2026",
+  "extensions": {
+    "colorMeta": {
+      "crema": { "role": "neutral", "displayName": "Crema / Cream", "canonical": "hsl(49 55% 94%)", "tonalRamp": ["hsl(49 30% 15%)", "hsl(49 32% 27%)", "hsl(49 36% 40%)", "hsl(49 40% 54%)", "hsl(49 45% 68%)", "hsl(49 50% 80%)", "hsl(49 55% 89%)", "hsl(49 55% 95%)"] },
+      "card": { "role": "neutral", "displayName": "Tarjeta / Card", "canonical": "hsl(47 46% 88%)", "tonalRamp": ["hsl(47 28% 15%)", "hsl(47 30% 27%)", "hsl(47 34% 40%)", "hsl(47 38% 54%)", "hsl(47 42% 68%)", "hsl(47 46% 80%)", "hsl(47 46% 88%)", "hsl(47 46% 95%)"] },
+      "forest": { "role": "primary", "displayName": "Bosque / Forest", "canonical": "hsl(148 45% 16%)", "tonalRamp": ["hsl(148 48% 11%)", "hsl(148 45% 16%)", "hsl(148 45% 22%)", "hsl(148 38% 34%)", "hsl(148 30% 48%)", "hsl(148 26% 64%)", "hsl(148 24% 80%)", "hsl(148 22% 94%)"] },
+      "forest-deep": { "role": "primary", "displayName": "Bosque profundo / Forest Deep", "canonical": "hsl(148 48% 11%)", "tonalRamp": ["hsl(148 48% 8%)", "hsl(148 48% 11%)", "hsl(148 45% 16%)", "hsl(148 40% 26%)", "hsl(148 32% 40%)", "hsl(148 26% 58%)", "hsl(148 24% 76%)", "hsl(148 22% 92%)"] },
+      "gold": { "role": "secondary", "displayName": "Oro tierra / Earth Gold", "canonical": "hsl(40 49% 44%)", "tonalRamp": ["hsl(40 50% 15%)", "hsl(40 52% 25%)", "hsl(40 52% 35%)", "hsl(40 52% 39%)", "hsl(40 49% 44%)", "hsl(40 50% 60%)", "hsl(40 55% 78%)", "hsl(40 60% 93%)"] },
+      "gold-ink": { "role": "secondary", "displayName": "Oro texto / Gold Ink", "canonical": "hsl(40 52% 35%)", "tonalRamp": ["hsl(40 50% 15%)", "hsl(40 52% 25%)", "hsl(40 52% 35%)", "hsl(40 52% 39%)", "hsl(40 49% 44%)", "hsl(40 50% 60%)", "hsl(40 55% 78%)", "hsl(40 60% 93%)"] },
+      "petrol": { "role": "tertiary", "displayName": "Azul petróleo / Petrol Blue", "canonical": "hsl(194 88% 26%)", "tonalRamp": ["hsl(194 80% 13%)", "hsl(194 88% 20%)", "hsl(194 88% 26%)", "hsl(194 75% 36%)", "hsl(194 70% 48%)", "hsl(194 70% 62%)", "hsl(194 65% 80%)", "hsl(194 60% 94%)"] },
+      "olive": { "role": "neutral", "displayName": "Olivo / Olive", "canonical": "hsl(80 27% 32%)", "tonalRamp": ["hsl(80 27% 14%)", "hsl(80 27% 22%)", "hsl(80 27% 32%)", "hsl(80 24% 44%)", "hsl(80 22% 57%)", "hsl(80 22% 70%)", "hsl(80 22% 83%)", "hsl(80 22% 94%)"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Hero event name only (PUEBLO VIEJO). Oswald 700 uppercase, never italic." },
+      "headline": { "displayName": "Headline", "purpose": "Section h2 in the shared section header." },
+      "title": { "displayName": "Title", "purpose": "Card, step and plan titles; contact names." },
+      "numeral": { "displayName": "Numeral", "purpose": "Prices, countdown digits, step numbers, SINPE number; tabular figures." },
+      "kicker": { "displayName": "Kicker", "purpose": "Client-supplied uppercase support line above headings, flanked by laurel sprigs. Pinned by the brief; only where the brief supplies copy." },
+      "body": { "displayName": "Body", "purpose": "Paragraphs, max ~36rem, lining figures." },
+      "button": { "displayName": "Button", "purpose": "Uppercase pill button labels." },
+      "label": { "displayName": "Label", "purpose": "Stat labels, countdown units, chip labels, footer column headings." }
+    },
+    "shadows": [
+      { "name": "glass-ambient", "value": "0 1px 3px rgba(23,61,41,0.05), 0 4px 16px rgba(23,61,41,0.05), inset 0 1px 0 rgba(255,255,255,0.9)", "purpose": "Default light liquid glass (cards, chips, nav pill)." },
+      { "name": "glass-strong", "value": "0 2px 8px rgba(23,61,41,0.07), 0 8px 32px rgba(23,61,41,0.06), inset 0 1px 0 rgba(255,255,255,1)", "purpose": "Mobile menu panel." },
+      { "name": "glass-dark-strong", "value": "0 4px 14px rgba(0,0,0,0.12), inset 0 1px 1px rgba(255,255,255,0.15)", "purpose": "Dark glass secondary buttons on forest and over the hero photo." },
+      { "name": "nav-scrolled", "value": "0 6px 24px rgba(23,61,41,0.14), inset 0 1px 0 rgba(255,255,255,0.9)", "purpose": "Nav pill after 40px scroll." },
+      { "name": "button-gold", "value": "0 6px 18px -6px hsl(40 49% 30% / 0.6)", "purpose": "Warm glow under the primary CTA; hover 0 10px 26px -8px hsl(40 49% 30% / 0.7)." },
+      { "name": "button-forest", "value": "0 6px 18px -8px hsl(148 45% 10% / 0.6)", "purpose": "Forest solid button." },
+      { "name": "featured-card", "value": "0 30px 70px -30px rgba(23,61,41,0.7)", "purpose": "Featured forest price card lifted off cream." },
+      { "name": "popover", "value": "0 10px 30px rgba(23,61,41,0.2)", "purpose": "Map popups." }
+    ],
+    "motion": [
+      { "name": "ease-out-expo", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "The one easing for buttons, reveals, hero entrance, FAQ and the hero zoom." },
+      { "name": "hero-in", "value": "0.9s ease-out-expo; from opacity 0, translateY(20px), blur(8px); staggered via --d", "purpose": "First-viewport entrance, staggered 0s to 1.2s." },
+      { "name": "reveal", "value": "0.75s ease-out-expo; from opacity 0, translateY(22px); only when JS is active", "purpose": "Scroll reveal of section content; content visible without JS." },
+      { "name": "hero-zoom", "value": "14s ease-out-expo; scale 1.08 to 1", "purpose": "Slow settle of the hero photo." },
+      { "name": "button-press", "value": "0.25s; :active translateY(1px) scale(0.985)", "purpose": "Tactile press on pills." },
+      { "name": "faq-open", "value": "0.4s ease-out-expo block-size via interpolate-size", "purpose": "Smooth details opening where supported." },
+      { "name": "reduced-motion", "value": "prefers-reduced-motion: reduce", "purpose": "Hero-in, reveal, hero zoom and route runner all go static." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Gold Button",
+      "kind": "button",
+      "refersTo": "button-gold",
+      "description": "Primary action, one per view: Inscríbete.",
+      "html": "<a class=\"ds-btn ds-btn-gold\" href=\"#\">INSCRÍBETE AHORA <svg class=\"ds-arrow\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/></svg></a>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border-radius:9999px;font-family:Montserrat,system-ui,sans-serif;font-weight:700;letter-spacing:.06em;text-transform:uppercase;line-height:1.25;padding:1rem 2rem;font-size:1rem;text-decoration:none;transition:transform .25s cubic-bezier(.16,1,.3,1),background-color .2s,box-shadow .25s cubic-bezier(.16,1,.3,1)} .ds-btn svg{width:1.1em;height:1.1em;transition:transform .3s cubic-bezier(.16,1,.3,1)} .ds-btn:hover .ds-arrow{transform:translate(2px,-2px)} .ds-btn:active{transform:translateY(1px) scale(.985)} .ds-btn:focus-visible{outline:2px solid #08627E;outline-offset:2px} .ds-btn-gold{background:#A68139;color:#F8F5E7;box-shadow:0 6px 18px -6px hsl(40 49% 30% / .6)} .ds-btn-gold:hover{background:hsl(40 52% 39%);box-shadow:0 10px 26px -8px hsl(40 49% 30% / .7)}"
+    },
+    {
+      "name": "Forest Button",
+      "kind": "button",
+      "refersTo": "button-forest",
+      "description": "Solid secondary on cream: non-featured plan, section links.",
+      "html": "<a class=\"ds-btn-f\" href=\"#\">INSCRIBIRME <svg class=\"ds-arrow\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/></svg></a>",
+      "css": ".ds-btn-f{display:inline-flex;align-items:center;gap:.5rem;border-radius:9999px;font-family:Montserrat,system-ui,sans-serif;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:1rem 2rem;font-size:.875rem;text-decoration:none;background:#173D29;color:#F8F5E7;box-shadow:0 6px 18px -8px hsl(148 45% 10% / .6);transition:transform .25s cubic-bezier(.16,1,.3,1),background-color .2s} .ds-btn-f svg{width:1.1em;height:1.1em;transition:transform .3s cubic-bezier(.16,1,.3,1)} .ds-btn-f:hover{background:hsl(148 45% 22%)} .ds-btn-f:hover .ds-arrow{transform:translate(2px,-2px)} .ds-btn-f:active{transform:translateY(1px) scale(.985)} .ds-btn-f:focus-visible{outline:2px solid #08627E;outline-offset:2px}"
+    },
+    {
+      "name": "Dark Glass Button",
+      "kind": "button",
+      "refersTo": "button-glass-dark",
+      "description": "Secondary action on forest bands and over the hero photo.",
+      "html": "<div class=\"ds-dark-ground\"><a class=\"ds-btn-glass\" href=\"#\">VER LA RUTA</a></div>",
+      "css": ".ds-dark-ground{background:#173D29;padding:2rem} .ds-btn-glass{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:.5rem;border-radius:9999px;font-family:Montserrat,system-ui,sans-serif;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:1rem 2rem;text-decoration:none;color:#F8F5E7;background:rgba(255,255,255,.08);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);box-shadow:0 4px 14px rgba(0,0,0,.12),inset 0 1px 1px rgba(255,255,255,.15);transition:background-color .2s,transform .25s cubic-bezier(.16,1,.3,1)} .ds-btn-glass::before{content:\"\";position:absolute;inset:0;border-radius:inherit;padding:1.2px;background:linear-gradient(180deg,rgba(248,245,231,.42) 0%,rgba(248,245,231,.14) 22%,transparent 42%,transparent 60%,rgba(248,245,231,.12) 80%,rgba(248,245,231,.36) 100%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none} .ds-btn-glass:hover{background:rgba(248,245,231,.15)} .ds-btn-glass:active{transform:translateY(1px) scale(.985)} .ds-btn-glass:focus-visible{outline:2px solid hsl(194 70% 62%);outline-offset:2px}"
+    },
+    {
+      "name": "Glass Nav Pill",
+      "kind": "nav",
+      "refersTo": "nav-link-active",
+      "description": "Floating light-glass link pill; active link filled forest. Denser over forest bands (.on-dark).",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-a ds-on\" href=\"#\">Inicio</a><a class=\"ds-nav-a\" href=\"#\">La ruta</a><a class=\"ds-nav-a\" href=\"#\">Galería</a></nav>",
+      "css": ".ds-nav{display:inline-flex;gap:.25rem;padding:.375rem;border-radius:9999px;background:rgba(255,253,244,.62);backdrop-filter:blur(16px) saturate(180%);-webkit-backdrop-filter:blur(16px) saturate(180%);border:1px solid rgba(255,255,255,.78);box-shadow:0 1px 3px rgba(23,61,41,.05),0 4px 16px rgba(23,61,41,.05),inset 0 1px 0 rgba(255,255,255,.9)} .ds-nav-a{display:block;border-radius:9999px;padding:.5rem 1rem;font-family:Montserrat,system-ui,sans-serif;font-size:.8rem;font-weight:600;letter-spacing:.025em;text-decoration:none;color:rgba(23,61,41,.85);transition:background-color .15s,color .15s} .ds-nav-a:hover{background:rgba(23,61,41,.08);color:#173D29} .ds-nav-a.ds-on{background:#173D29;color:#F8F5E7} .ds-nav-a:focus-visible{outline:2px solid #08627E;outline-offset:2px}"
+    },
+    {
+      "name": "Route Stat Chip",
+      "kind": "chip",
+      "refersTo": "route-chip",
+      "description": "Light-glass pill pairing an olive label with an Oswald value.",
+      "html": "<span class=\"ds-chip\"><span class=\"ds-chip-l\">DISTANCIA</span><span class=\"ds-chip-v\">7,0 KM</span></span>",
+      "css": ".ds-chip{display:inline-flex;align-items:baseline;gap:.5rem;border-radius:9999px;padding:.625rem 1rem;background:rgba(255,253,244,.62);backdrop-filter:blur(16px) saturate(180%);border:1px solid rgba(255,255,255,.78);box-shadow:0 1px 3px rgba(23,61,41,.05),0 4px 16px rgba(23,61,41,.05),inset 0 1px 0 rgba(255,255,255,.9);color:#173D29} .ds-chip-l{font-family:Montserrat,system-ui,sans-serif;font-size:.68rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#59683C} .ds-chip-v{font-family:Oswald,'Arial Narrow',sans-serif;font-size:1.125rem;font-weight:700;line-height:1}"
+    },
+    {
+      "name": "Glass Feature Card",
+      "kind": "card",
+      "refersTo": "card-glass",
+      "description": "Light liquid-glass card with a colored icon tile; tile tilts on hover.",
+      "html": "<div class=\"ds-card\"><span class=\"ds-tile\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7z\"/></svg></span><h3 class=\"ds-card-h\">PUESTOS DE HIDRATACIÓN</h3><p class=\"ds-card-p\">Agua en el recorrido para mantenerte fresco.</p></div>",
+      "css": ".ds-card{max-width:18rem;border-radius:1.5rem;padding:1.75rem;color:#173D29;background:rgba(255,253,244,.62);backdrop-filter:blur(16px) saturate(180%);border:1px solid rgba(255,255,255,.78);box-shadow:0 1px 3px rgba(23,61,41,.05),0 4px 16px rgba(23,61,41,.05),inset 0 1px 0 rgba(255,255,255,.9)} .ds-tile{display:grid;place-items:center;width:3rem;height:3rem;border-radius:1rem;background:#08627E;color:#F8F5E7;transition:transform .5s} .ds-tile svg{width:1.35rem;height:1.35rem} .ds-card:hover .ds-tile{transform:rotate(-6deg)} .ds-card-h{margin:1.5rem 0 0;font-family:Oswald,'Arial Narrow',sans-serif;font-size:1.4rem;font-weight:600;text-transform:uppercase;letter-spacing:.025em;line-height:1.25} .ds-card-p{margin:.5rem 0 0;font-family:Montserrat,system-ui,sans-serif;font-size:.95rem;line-height:1.625;color:rgba(23,61,41,.7)}"
+    },
+    {
+      "name": "Featured Price Card",
+      "kind": "card",
+      "refersTo": "card-featured",
+      "description": "Forest card with gold ring, gold badge and gold price; the recommended plan.",
+      "html": "<article class=\"ds-price\"><span class=\"ds-badge\">MÁS COMPLETO</span><h3 class=\"ds-price-h\">PAQUETE CON CAMISETA</h3><p class=\"ds-price-n\"><span class=\"ds-cur\">₡</span>15 000</p><p class=\"ds-price-d\">Todo el paquete básico, más la camiseta oficial del evento.</p></article>",
+      "css": ".ds-price{position:relative;max-width:22rem;margin-top:1rem;border-radius:2rem;padding:2.5rem;background:#173D29;color:#F8F5E7;box-shadow:0 0 0 2px #A68139,0 30px 70px -30px rgba(23,61,41,.7)} .ds-badge{position:absolute;top:-.875rem;left:2.5rem;border-radius:9999px;background:#A68139;color:#F8F5E7;padding:.375rem 1rem;font-family:Montserrat,system-ui,sans-serif;font-size:.75rem;font-weight:700;letter-spacing:.05em} .ds-price-h{margin:0;font-family:Oswald,'Arial Narrow',sans-serif;font-size:1.5rem;font-weight:600;letter-spacing:.025em} .ds-price-n{display:flex;align-items:flex-start;margin:1.25rem 0 0;font-family:Oswald,'Arial Narrow',sans-serif;font-weight:700;font-size:4.5rem;line-height:1;font-variant-numeric:tabular-nums;color:#A68139} .ds-cur{font-size:2.25rem;margin:.5rem .25rem 0 0} .ds-price-d{margin:1rem 0 0;font-family:Montserrat,system-ui,sans-serif;font-size:.95rem;line-height:1.625;color:rgba(248,245,231,.8)}"
+    },
+    {
+      "name": "Kicker Line with Laurels",
+      "kind": "custom",
+      "refersTo": "kicker",
+      "description": "Client-supplied uppercase support line above headings, flanked by laurel sprigs (pinned by brief).",
+      "html": "<p class=\"ds-kicker\"><svg viewBox=\"0 0 34 16\" fill=\"currentColor\"><path d=\"M1 12.5C9 12.4 20 11 33 7.6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><path d=\"M8.6 11.9c-.4-2.9 1-5 3.6-5.8.3 2.8-1 4.9-3.6 5.8z\"/><path d=\"M16.4 10.6c-.3-2.8 1-4.8 3.6-5.6.3 2.7-1 4.7-3.6 5.6z\"/><path d=\"M24.1 8.9c-.2-2.5 1.1-4.3 3.5-4.9.1 2.4-1.1 4.2-3.5 4.9z\"/></svg><span>INVERSIÓN</span><svg class=\"ds-flip\" viewBox=\"0 0 34 16\" fill=\"currentColor\"><path d=\"M1 12.5C9 12.4 20 11 33 7.6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><path d=\"M8.6 11.9c-.4-2.9 1-5 3.6-5.8.3 2.8-1 4.9-3.6 5.8z\"/><path d=\"M16.4 10.6c-.3-2.8 1-4.8 3.6-5.6.3 2.7-1 4.7-3.6 5.6z\"/><path d=\"M24.1 8.9c-.2-2.5 1.1-4.3 3.5-4.9.1 2.4-1.1 4.2-3.5 4.9z\"/></svg></p>",
+      "css": ".ds-kicker{display:flex;align-items:center;justify-content:center;gap:.75rem;margin:0;font-family:Oswald,'Arial Narrow',sans-serif;font-size:1rem;font-weight:500;letter-spacing:.24em;text-transform:uppercase;color:#59683C} .ds-kicker svg{width:1.75rem;height:.875rem;flex:none;opacity:.8} .ds-kicker .ds-flip{transform:scaleX(-1)}"
+    },
+    {
+      "name": "Countdown Box",
+      "kind": "custom",
+      "refersTo": "countdown-box",
+      "description": "Dark-glass unit box with tabular Oswald digits over a tracked label.",
+      "html": "<div class=\"ds-cd-ground\"><div class=\"ds-cd\"><span class=\"ds-cd-n\">11</span><span class=\"ds-cd-l\">DÍAS</span></div></div>",
+      "css": ".ds-cd-ground{background:#173D29;padding:2rem;display:inline-block} .ds-cd{min-width:5.5rem;border-radius:1rem;padding:1rem;text-align:center;background:rgba(255,255,255,.04);backdrop-filter:blur(6px);box-shadow:inset 0 1px 1px rgba(255,255,255,.1);outline:1px solid rgba(248,245,231,.18)} .ds-cd-n{display:block;font-family:Oswald,'Arial Narrow',sans-serif;font-size:3rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:#F8F5E7} .ds-cd-l{display:block;margin-top:.5rem;font-family:Montserrat,system-ui,sans-serif;font-size:.68rem;font-weight:600;letter-spacing:.18em;color:rgba(248,245,231,.7)}"
+    },
+    {
+      "name": "FAQ Item",
+      "kind": "custom",
+      "refersTo": "faq-item",
+      "description": "Light-glass details row; toggle rotates and fills forest when open.",
+      "html": "<details class=\"ds-faq\"><summary><span>¿Puedo caminar en lugar de correr?</span><span class=\"ds-faq-t\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"m6 9 6 6 6-6\"/></svg></span></summary><p>Sí. Es una carrera y caminata: cada quien va a su ritmo.</p></details>",
+      "css": ".ds-faq{max-width:40rem;border-radius:1rem;color:#173D29;background:rgba(255,253,244,.62);backdrop-filter:blur(16px) saturate(180%);border:1px solid rgba(255,255,255,.78);box-shadow:0 1px 3px rgba(23,61,41,.05),0 4px 16px rgba(23,61,41,.05),inset 0 1px 0 rgba(255,255,255,.9);font-family:Montserrat,system-ui,sans-serif} .ds-faq summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.5rem;cursor:pointer;list-style:none;font-weight:600} .ds-faq summary::-webkit-details-marker{display:none} .ds-faq summary:focus-visible{outline:2px solid #08627E;outline-offset:2px;border-radius:1rem} .ds-faq-t{display:grid;place-items:center;width:2rem;height:2rem;border-radius:9999px;background:rgba(23,61,41,.06);color:rgba(23,61,41,.7);transition:transform .3s} .ds-faq-t svg{width:1.125rem;height:1.125rem} .ds-faq[open] .ds-faq-t{transform:rotate(180deg);background:#173D29;color:#F8F5E7} .ds-faq p{margin:0;padding:0 1.5rem 1.5rem;font-size:.97rem;line-height:1.625;color:rgba(23,61,41,.75)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Race Day, Start Line to Finish",
+    "overview": "The site reads like the race itself. A cream paper ground with faint grain carries the information. Forest-green bands mark the big moments: the hero photo, the call to action and the footer. A gold dirt-road trail and a petrol-blue river line, both taken from the logo, run between sections as the wayfinding device. A small runner traces the trail as the visitor scrolls. Headlines are condensed Oswald in uppercase, set big and tight like a race bib or start-line banner. Body text is open, friendly Montserrat. Everything is meant to be read on a phone in seconds: date, price, how to pay.\n\nSurfaces are liquid glass. On cream the glass is light (frosted white with a hairline highlight). On forest it is dark (a thin luminous gradient rim). Corners are generously rounded, buttons are full pills, and depth comes from soft forest-tinted shadows, never hard edges. The ornament set is small and local: laurel sprigs drawn from the poster, the dashed trail, mountain silhouettes in page heroes, and a 5% fractal paper grain.\n\nThe palette, the Oswald + Montserrat pairing, the uppercase kicker lines with laurels, and the client copy are pinned by the client brief. They are fixed inputs, not choices to revisit.",
+    "keyCharacteristics": [
+      "Cream paper (#F8F5E7) ground; forest (#173D29) bands for hero, CTA and footer.",
+      "Oswald uppercase display, never italic; Montserrat body with lining figures.",
+      "Light liquid glass on cream, dark glass on forest.",
+      "Gold for numbers, prices, the primary CTA and the trail progress stroke; petrol only for route, links and focus.",
+      "Pill buttons, rounded-3xl / 2rem cards, laurel ornaments on kicker lines.",
+      "Scroll-linked route divider as the signature interaction."
+    ],
+    "rules": [
+      { "name": "The Petrol Means Route Rule", "body": "Petrol blue marks route, water, links and focus. It is never a CTA fill and never a decorative band.", "section": "colors" },
+      { "name": "The Small Gold Rule", "body": "Gold text smaller than ~1.25rem on cream uses Gold Ink (#8A6A2B). Full gold stays for large numerals, fills, and anything on forest.", "section": "colors" },
+      { "name": "The Two Grounds Rule", "body": "Every section sits on cream, card, or forest. Nothing else becomes a section background.", "section": "colors" },
+      { "name": "The Upright Oswald Rule", "body": "Oswald is always uppercase and never italic. Pinned by the client brief.", "section": "typography" },
+      { "name": "The Verbatim Copy Rule", "body": "Headline and kicker text is the client's copy, used verbatim. Don't write new kicker lines for a surface the brief does not supply copy for.", "section": "typography" },
+      { "name": "The Glass Matches Its Ground Rule", "body": "Light liquid glass on cream; dark glass on forest and over the hero photo. Light glass over a forest band reads as a grey slab, so the nav pill switches to a denser cream (rgba(255,253,244,.9)) whenever it sits over `.section-dark`.", "section": "elevation" }
+    ],
+    "dos": [
+      "**Do** use cream, card and forest as the only section grounds, and alternate them to pace the page.",
+      "**Do** set every headline in Oswald uppercase, upright, with tight leading (0.9–0.95).",
+      "**Do** use gold for the one primary action per view, for prices and for numerals; use Gold Ink (#8A6A2B) for small gold text on cream.",
+      "**Do** keep petrol for route, links and focus outlines.",
+      "**Do** pair light liquid glass with cream and dark glass with forest; switch the nav to its dense `.on-dark` state over forest bands.",
+      "**Do** put a positioned wrapper around any MapLibre container.",
+      "**Do** honor `prefers-reduced-motion`: hero blur-in, reveals, the hero zoom and the route runner all go static.",
+      "**Do** show honest pending states (route in preparation, QR coming soon) over invented content."
+    ],
+    "donts": [
+      "**Don't** italicize Oswald or set it in sentence case.",
+      "**Don't** introduce colors outside the pinned palette, or use neutral black/grey shadows on cream.",
+      "**Don't** put light liquid glass on forest bands.",
+      "**Don't** write new kicker lines; only the client's copy gets the laurel kicker treatment.",
+      "**Don't** use square or lightly rounded corners on buttons; buttons are pills.",
+      "**Don't** fabricate testimonials, results, sponsor logos or gallery photos."
+    ]
+  }
+}

@@ -1,0 +1,167 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { site } from '../data/site'
+import { gallery } from '../data/gallery'
+import HeroHome from '../components/sections/HeroHome.astro'
+import RouteDivider from '../components/sections/RouteDivider.astro'
+import FeatureRows from '../components/sections/FeatureRows.astro'
+import FeaturesGrid from '../components/sections/FeaturesGrid.astro'
+import Packages from '../components/sections/Packages.astro'
+import RoutePreview from '../components/sections/RoutePreview.astro'
+import Steps from '../components/sections/Steps.astro'
+import Gallery from '../components/sections/Gallery.astro'
+import Faq from '../components/sections/Faq.astro'
+import Sponsors from '../components/sections/Sponsors.astro'
+import CtaBanner from '../components/sections/CtaBanner.astro'
+import SectionHeader from '../components/ui/SectionHeader.astro'
+import Icon from '../components/ui/Icon.astro'
+import { packageIncludes, plans, packagesNote } from '../data/packages'
+
+const { basic, shirt } = site.prices
+const [c1, c2] = site.contacts
+
+const faq = [
+  { q: '¿Puedo caminar en lugar de correr?', a: 'Sí. El evento es carrera y caminata: cada persona hace los 7 km a su ritmo.' },
+  { q: '¿Cuánto cuesta la inscripción?', a: `${basic.label} el paquete básico y ${shirt.label} el paquete con camiseta.` },
+  {
+    q: '¿Cómo pago?',
+    a: `Por SINPE Móvil al ${site.sinpe.number}, a nombre de ${site.sinpe.holder}. Después completa el formulario de inscripción.`,
+  },
+  {
+    q: '¿Qué incluye el paquete?',
+    a: 'Número, ruta marcada, puestos de hidratación, puestos de asistencia, fotografía, medalla y desayuno gratis. El paquete con camiseta incluye además la camiseta oficial.',
+  },
+  { q: '¿A qué hora es la salida?', a: 'El domingo 27 de diciembre de 2026 a las 7:00 a. m.' },
+  { q: '¿A quién le pregunto si tengo dudas?', a: `A ${c1.name} (${c1.phone}) o a ${c2.name} (${c2.phone}).` },
+  // TODO: hora de entrega de paquetes, punto exacto de salida, edad mínima, qué pasa si llueve, mascotas.
+]
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SportsEvent',
+  name: site.name,
+  description: site.description,
+  sport: 'Running',
+  startDate: site.event.startISO,
+  endDate: site.event.endISO,
+  eventStatus: 'https://schema.org/EventScheduled',
+  eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+  image: [site.ogImage, site.heroImage.src],
+  url: site.url,
+  location: {
+    '@type': 'Place',
+    name: site.event.place,
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: 'Nicoya',
+      addressRegion: site.event.region,
+      addressCountry: site.event.country,
+    },
+    ...(site.event.start
+      ? { geo: { '@type': 'GeoCoordinates', latitude: site.event.start.lat, longitude: site.event.start.lng } }
+      : {}),
+  },
+  offers: [basic, shirt].map((p) => ({
+    '@type': 'Offer',
+    name: p.name,
+    price: p.amount,
+    priceCurrency: 'CRC',
+    availability: 'https://schema.org/InStock',
+    url: new URL('/inscribete', site.url).toString(),
+  })),
+  organizer: { '@type': 'Organization', name: site.event.organizer, url: site.url },
+}
+
+const media = (i: number) => ({ src: gallery[i].src, alt: gallery[i].alt, width: gallery[i].width, height: gallery[i].height })
+---
+
+<BaseLayout
+  title="Inicio"
+  description="Carrera y caminata de 7 km en Pueblo Viejo, Nicoya. Domingo 27 de diciembre de 2026, 7:00 a. m. Paquetes desde ₡10 000. ¡Inscríbete!"
+  jsonLd={jsonLd}
+>
+  <HeroHome
+    badgeInner="7 KM"
+    badgeText="Carrera y Caminata · Nicoya, Guanacaste"
+    kicker="CARRERA Y CAMINATA"
+    heading="PUEBLO VIEJO"
+    subtext="Corre. Explora. Conecta. Vive una experiencia única en Guanacaste."
+    ctaPrimary={{ label: 'Inscríbete ahora', href: '/inscribete' }}
+    ctaSecondary={{ label: 'Ver la ruta', href: '/ruta' }}
+    calendarLabel="Agregar a mi calendario"
+  />
+
+  <RouteDivider id="home" />
+
+  <FeatureRows
+    rows={[
+      {
+        eyebrow: 'EL EVENTO',
+        title: 'CORRE O CAMINA A TU RITMO',
+        text: '7 kilómetros por los caminos de Pueblo Viejo de Nicoya. Una ruta pensada para corredores y caminantes de todos los niveles, para compartir en familia y con amigos.',
+        button: { label: 'Ver la ruta', href: '/ruta' },
+        media: media(0),
+      },
+      {
+        eyebrow: 'LA EXPERIENCIA',
+        title: 'NATURALEZA, COMUNIDAD Y DEPORTE',
+        text: 'Una mañana de domingo al aire libre en Guanacaste. Número, ruta marcada, puestos de hidratación y de asistencia, fotografía del recorrido, medalla y desayuno gratis al terminar.',
+        button: { label: 'Ver galería', href: '/galeria' },
+        media: media(12),
+      },
+    ]}
+  />
+
+  <FeaturesGrid eyebrow="TODO LO QUE NECESITAS" heading="EL PAQUETE INCLUYE" items={packageIncludes} id="incluye-title" />
+
+  <Packages eyebrow="INVERSIÓN" heading="ELIGE TU PAQUETE" plans={plans} note={packagesNote} />
+
+  <RoutePreview
+    eyebrow="MAPA Y PERFIL"
+    heading="CONOCE LA RUTA"
+    subtext="7 km por Pueblo Viejo de Nicoya. Explora el recorrido, la altimetría y los puntos clave."
+    subtextPending="Mira el recorrido en video. El mapa interactivo viene pronto."
+    button={{ label: 'Ver mapa completo', href: '/ruta' }}
+  />
+
+  <Steps
+    eyebrow="INSCRIPCIONES"
+    heading="INSCRÍBETE EN 3 PASOS"
+    class="bg-background"
+    steps={[
+      { title: 'Elige tu paquete', text: `Básico ${basic.label} o con camiseta ${shirt.label}.` },
+      { title: 'Paga por SINPE Móvil', text: `Al ${site.sinpe.number}, a nombre de ${site.sinpe.holder}.` },
+      { title: 'Llena el formulario', text: 'Completa tus datos en el formulario de inscripción.' },
+    ]}
+    button={{ label: 'Ir a inscripciones', href: '/inscribete' }}
+  />
+
+  <section class="bg-card px-5 py-24 sm:px-8 md:py-32" aria-labelledby="galeria-preview-title">
+    <SectionHeader eyebrow="EDICIÓN ANTERIOR" heading="ASÍ SE VIVIÓ" id="galeria-preview-title" />
+    <div class="mx-auto mt-12 max-w-6xl">
+      <Gallery preview limit={6} id="home" />
+    </div>
+    <div class="reveal mt-10 text-center">
+      <a href="/galeria" class="btn btn-forest px-8 py-4 text-sm">
+        Ver todas las fotos
+        <Icon name="arrow-up-right" class="arrow" />
+      </a>
+    </div>
+  </section>
+
+  <Faq eyebrow="PREGUNTAS FRECUENTES" heading="TODO LO QUE NECESITAS SABER" items={faq} class="bg-background" />
+
+  <Sponsors
+    eyebrow="NOS ACOMPAÑAN"
+    heading="PATROCINADORES"
+    subtext="Gracias a quienes hacen posible la Carrera y Caminata Pueblo Viejo."
+  />
+
+  <CtaBanner
+    eyebrow="27 DE DICIEMBRE · 7:00 AM"
+    heading="¿LISTO PARA LOS 7 KM?"
+    subtext="Asegura tu lugar en la Carrera y Caminata Pueblo Viejo."
+    primary={{ label: 'Inscríbete ahora', href: '/inscribete' }}
+    secondary={{ label: 'Escribir por WhatsApp', href: site.whatsappPrimary, icon: 'whatsapp', external: true }}
+  />
+</BaseLayout>

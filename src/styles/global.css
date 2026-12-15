@@ -1,0 +1,323 @@
+@import "tailwindcss";
+
+@theme {
+  --color-background: hsl(49 55% 94%); /* crema #F8F5E7 */
+  --color-foreground: hsl(148 45% 16%); /* verde bosque #173D29 */
+  --color-card: hsl(47 46% 88%); /* #EFE9D4 */
+  --color-forest: hsl(148 45% 16%); /* #173D29 */
+  --color-forest-deep: hsl(148 48% 11%); /* sombra del bosque para fondos profundos */
+  --color-olive: hsl(80 27% 32%); /* #59683C */
+  --color-accent: hsl(40 49% 44%); /* dorado #A68139 */
+  --color-accent-ink: hsl(40 52% 35%); /* dorado texto chico #8A6A2B */
+  --color-accent-2: hsl(194 88% 26%); /* azul petróleo #08627E */
+  --color-cream: hsl(49 55% 94%);
+  --font-heading: "Oswald", "Arial Narrow", sans-serif;
+  --font-body: "Montserrat", system-ui, sans-serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ── Base ─────────────────────────────────────────────── */
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 6rem;
+  }
+  body {
+    background: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-body);
+    font-feature-settings: "lnum" 1;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+  }
+  main {
+    flex: 1;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: hsl(40 49% 44% / 0.32);
+    color: var(--color-forest);
+  }
+  .section-dark ::selection {
+    background: hsl(40 49% 44% / 0.55);
+    color: var(--color-cream);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent-2);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  .section-dark :focus-visible {
+    outline-color: hsl(194 70% 62%);
+  }
+  a {
+    text-underline-offset: 0.22em;
+    text-decoration-thickness: 1px;
+  }
+  /* Scrollbar en la paleta */
+  html {
+    scrollbar-color: hsl(80 27% 32% / 0.55) var(--color-background);
+  }
+  input,
+  textarea {
+    caret-color: var(--color-accent-2);
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+}
+
+/* ── Secciones oscuras ────────────────────────────────── */
+.section-dark {
+  background-color: var(--color-forest);
+  color: var(--color-cream);
+}
+
+/* Grano de papel muy suave sobre crema (como el afiche) */
+.paper {
+  position: relative;
+  isolation: isolate;
+}
+.paper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .09 0 0 0 0 .24 0 0 0 0 .16 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ── Liquid glass (claro, sobre crema) ────────────────── */
+.liquid-glass {
+  background: rgba(255, 253, 244, 0.62);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow:
+    0 1px 3px rgba(23, 61, 41, 0.05),
+    0 4px 16px rgba(23, 61, 41, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  position: relative;
+  overflow: hidden;
+}
+.liquid-glass-strong {
+  background: rgba(255, 253, 244, 0.84);
+  backdrop-filter: blur(40px) saturate(200%);
+  -webkit-backdrop-filter: blur(40px) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 2px 8px rgba(23, 61, 41, 0.07),
+    0 8px 32px rgba(23, 61, 41, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+/* ── Vidrio oscuro (sobre verde bosque y sobre la foto) ── */
+.glass-dark,
+.glass-dark-strong {
+  background: rgba(255, 255, 255, 0.04);
+  background-blend-mode: luminosity;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
+  position: relative;
+  overflow: hidden;
+}
+.glass-dark-strong {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(30px);
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, 0.12),
+    inset 0 1px 1px rgba(255, 255, 255, 0.15);
+}
+.glass-dark::before,
+.glass-dark-strong::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.2px;
+  background: linear-gradient(
+    180deg,
+    rgba(248, 245, 231, 0.42) 0%,
+    rgba(248, 245, 231, 0.14) 22%,
+    transparent 42%,
+    transparent 60%,
+    rgba(248, 245, 231, 0.12) 80%,
+    rgba(248, 245, 231, 0.36) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* ── Botones ──────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  font-family: var(--font-body);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: center;
+  text-wrap: balance;
+  line-height: 1.25;
+  transition:
+    transform 0.25s var(--ease-out-expo),
+    background-color 0.2s,
+    box-shadow 0.25s var(--ease-out-expo),
+    color 0.2s;
+}
+.btn:active {
+  transform: translateY(1px) scale(0.985);
+}
+.btn svg {
+  width: 1.1em;
+  height: 1.1em;
+  flex: none;
+  transition: transform 0.3s var(--ease-out-expo);
+}
+.btn:hover svg.arrow {
+  transform: translate(2px, -2px);
+}
+.btn-gold {
+  background: var(--color-accent);
+  color: var(--color-cream);
+  box-shadow: 0 6px 18px -6px hsl(40 49% 30% / 0.6);
+}
+.btn-gold:hover {
+  background: hsl(40 52% 39%);
+  box-shadow: 0 10px 26px -8px hsl(40 49% 30% / 0.7);
+}
+.btn-forest {
+  background: var(--color-forest);
+  color: var(--color-cream);
+  box-shadow: 0 6px 18px -8px hsl(148 45% 10% / 0.6);
+}
+.btn-forest:hover {
+  background: hsl(148 45% 22%);
+}
+
+/* ── Animaciones ──────────────────────────────────────── */
+@keyframes scroll-line {
+  0% {
+    transform: translateY(-100%);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(300%);
+    opacity: 0;
+  }
+}
+
+.hero-in {
+  opacity: 0;
+  transform: translateY(20px);
+  filter: blur(8px);
+  animation: hero-in 0.9s var(--ease-out-expo) forwards;
+  animation-delay: var(--d, 0s);
+}
+@keyframes hero-in {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+/* Reveal: el contenido es visible por defecto; solo se oculta si JS está activo */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.75s var(--ease-out-expo) var(--d, 0s),
+    transform 0.75s var(--ease-out-expo) var(--d, 0s);
+}
+.js .reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-in,
+  .js .reveal {
+    animation: none;
+    transition: none;
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* FAQ: apertura suave donde se soporta */
+@supports (interpolate-size: allow-keywords) {
+  :root {
+    interpolate-size: allow-keywords;
+  }
+  details.faq::details-content {
+    block-size: 0;
+    overflow: hidden;
+    transition:
+      block-size 0.4s var(--ease-out-expo),
+      content-visibility 0.4s allow-discrete;
+  }
+  details.faq[open]::details-content {
+    block-size: auto;
+  }
+}
+
+/* ── MapLibre en la paleta ────────────────────────────── */
+.maplibregl-ctrl-group {
+  border-radius: 14px !important;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(23, 61, 41, 0.14) !important;
+}
+.maplibregl-ctrl-attrib {
+  font-family: var(--font-body);
+  font-size: 11px;
+}
+.maplibregl-ctrl-attrib a {
+  color: var(--color-accent-2);
+}
+.maplibregl-popup-content {
+  border-radius: 16px !important;
+  padding: 14px 16px !important;
+  background: var(--color-background) !important;
+  color: var(--color-forest);
+  font-family: var(--font-body);
+  box-shadow: 0 10px 30px rgba(23, 61, 41, 0.2) !important;
+}
+.maplibregl-popup-tip {
+  border-top-color: var(--color-background) !important;
+  border-bottom-color: var(--color-background) !important;
+}
+.maplibregl-popup-close-button {
+  font-size: 18px;
+  padding: 0 8px;
+  color: var(--color-forest);
+}

@@ -9,25 +9,22 @@ export type Sponsor = {
   name: string
   logo: string
   url?: string
-  /** Fondo de la placa cuando el logo trae su propio color de fondo (p. ej. logo blanco). */
-  plate?: string
+  /**
+   * Transformación de Cloudinary para que el logo quede sin fondo sobre la página:
+   * `e_make_transparent:12` quita un fondo blanco liso; `r_max` recorta en círculo (logos redondos).
+   */
+  fx?: string
 }
 
 export type Ally = { handle: string; instagram: string }
 
 export const sponsors: Sponsor[] = [
-  { name: 'Vargas Autorepuestos', logo: `${CLD}/v1797354777/IMG-20261215-WA0002.jpg_h3syog.jpg` },
-  { name: 'El Alto Nicoya', logo: `${CLD}/v1797354777/IMG-20261215-WA0003.jpg_r4s67w.jpg` },
-  { name: 'Mini Súper Licorera La Farmacia', logo: `${CLD}/v1797354777/IMG-20261215-WA0004.jpg_goyg2r.jpg` },
-  { name: 'ADI Pueblo Viejo', logo: `${CLD}/v1797354777/IMG-20261215-WA0005.jpg_xhhlqh.jpg` },
-  { name: 'C.R.I. Pueblo Viejo', logo: `${CLD}/v1797354777/IMG-20261215-WA0006.jpg_fnsyeb.jpg` },
-  { name: 'Jardinería Eclipse', logo: `${CLD}/v1797354777/IMG-20261215-WA0007.jpg_paoipz.jpg` },
-  {
-    name: 'One Out Creative',
-    logo: `${CLD}/v1779290752/Logo_blanco_1_kintyq.png`,
-    url: 'https://oneoutcr.net/',
-    plate: '#e87722',
-  },
+  { name: 'Vargas Autorepuestos', logo: `${CLD}/v1797354777/IMG-20261215-WA0002.jpg_h3syog.jpg`, fx: 'e_make_transparent:12' },
+  { name: 'El Alto Nicoya', logo: `${CLD}/v1797354777/IMG-20261215-WA0003.jpg_r4s67w.jpg`, fx: 'e_make_transparent:18' },
+  { name: 'Mini Súper Licorera La Farmacia', logo: `${CLD}/v1797354777/IMG-20261215-WA0004.jpg_goyg2r.jpg`, fx: 'r_max' },
+  { name: 'ADI Pueblo Viejo', logo: `${CLD}/v1797354777/IMG-20261215-WA0005.jpg_xhhlqh.jpg`, fx: 'e_make_transparent:12' },
+  { name: 'C.R.I. Pueblo Viejo', logo: `${CLD}/v1797354777/IMG-20261215-WA0006.jpg_fnsyeb.jpg`, fx: 'e_make_transparent:12' },
+  { name: 'Jardinería Eclipse', logo: `${CLD}/v1797354777/IMG-20261215-WA0007.jpg_paoipz.jpg`, fx: 'r_max' },
 ]
 
 export const allies: Ally[] = [

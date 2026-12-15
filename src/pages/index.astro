@@ -21,7 +21,15 @@ const { basic, shirt } = site.prices
 const [c1, c2] = site.contacts
 
 const faq = [
+  {
+    q: '¿Dónde es la carrera?',
+    a: 'En Pueblo Viejo de Nicoya, Guanacaste, Costa Rica. Es una carrera y caminata de 7 km por los caminos del pueblo; el mapa del recorrido está en la página de la ruta.',
+  },
   { q: '¿Puedo caminar en lugar de correr?', a: 'Sí. El evento es carrera y caminata: cada persona hace los 7 km a su ritmo.' },
+  {
+    q: '¿Es para principiantes?',
+    a: 'Sí. La ruta es apta para todo nivel, desde quienes corren su primera carrera hasta atletas con experiencia, y hay tiempo de sobra para hacerla caminando.',
+  },
   { q: '¿Cuánto cuesta la inscripción?', a: `${basic.label} el paquete básico y ${shirt.label} el paquete con camiseta.` },
   {
     q: '¿Cómo pago?',
@@ -72,7 +80,19 @@ const jsonLd = {
     availability: 'https://schema.org/InStock',
     url: new URL('/inscribete', site.url).toString(),
   })),
-  organizer: { '@type': 'Person', name: site.event.organizer },
+  organizer: { '@type': 'Person', name: site.event.organizer, url: site.url },
+  isAccessibleForFree: false,
+  inLanguage: site.locale,
+}
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
 }
 
 const media = (i: number) => ({ src: gallery[i].src, alt: gallery[i].alt, width: gallery[i].width, height: gallery[i].height })
@@ -80,8 +100,9 @@ const media = (i: number) => ({ src: gallery[i].src, alt: gallery[i].alt, width:
 
 <BaseLayout
   title="Inicio"
-  description="Carrera y caminata de 7 km en Pueblo Viejo, Nicoya. Domingo 27 de diciembre de 2026, 7:00 a. m. Paquetes desde ₡10 000. ¡Inscríbete!"
-  jsonLd={jsonLd}
+  fullTitle="Carrera Pueblo Viejo 2026 · Carrera y caminata 7 km en Nicoya, Guanacaste"
+  description="Carrera y caminata de 7 km en Pueblo Viejo de Nicoya, Guanacaste. Domingo 27 de diciembre de 2026, 7:00 a. m. Para todo nivel, con medalla y desayuno. Desde ₡10 000."
+  jsonLd={[jsonLd, faqJsonLd]}
 >
   <HeroHome
     badgeInner="7 KM"

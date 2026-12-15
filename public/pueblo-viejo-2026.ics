@@ -13,14 +13,14 @@ TZNAME:CST
 END:STANDARD
 END:VTIMEZONE
 BEGIN:VEVENT
-UID:pueblo-viejo-2026@carrera-pueblo-viejo.pages.dev
+UID:pueblo-viejo-2026@carrerapuebloviejo.win
 DTSTAMP:20261215T120000Z
 DTSTART;TZID=America/Costa_Rica:20261227T070000
 DTEND;TZID=America/Costa_Rica:20261227T120000
 SUMMARY:Carrera y Caminata Pueblo Viejo (7 km)
 LOCATION:Pueblo Viejo\, Nicoya\, Guanacaste\, Costa Rica
-DESCRIPTION:Carrera y caminata de 7 km. Salida 7:00 a. m., cierre entre 11:00 a. m. y 12:00 m. d. Info: https://carrera-pueblo-viejo.pages.dev
-URL:https://carrera-pueblo-viejo.pages.dev
+DESCRIPTION:Carrera y caminata de 7 km. Salida 7:00 a. m., cierre entre 11:00 a. m. y 12:00 m. d. Info: https://carrerapuebloviejo.win
+URL:https://carrerapuebloviejo.win
 BEGIN:VALARM
 TRIGGER:-PT12H
 ACTION:DISPLAY

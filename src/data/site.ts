@@ -25,6 +25,13 @@ export const site = {
   url: SITE_URL,
   name: 'Carrera y Caminata Pueblo Viejo',
   shortName: 'Pueblo Viejo',
+  /** Otras formas en que la gente busca el evento (schema.org alternateName). */
+  alternateNames: [
+    'Carrera Pueblo Viejo',
+    'Carrera Pueblo Viejo 2026',
+    'Carrera Atlética Pueblo Viejo',
+    'Caminata Pueblo Viejo Nicoya',
+  ],
   description:
     'Carrera y caminata de 7 km en Pueblo Viejo, Nicoya, Guanacaste. Domingo 27 de diciembre de 2026, 7:00 a. m. Inscríbete desde ₡10 000.',
   locale: 'es-CR',

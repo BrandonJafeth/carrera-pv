@@ -43,10 +43,19 @@ const d =
   </svg>
   <div class="rd-runner pointer-events-none absolute left-0 top-0" data-rd-runner>
     <span class="rd-shadow absolute left-1/2 top-full block -translate-x-1/2 rounded-[50%]"></span>
-    <svg viewBox="0 0 24 24" class="rd-figure block size-12 md:size-14" data-rd-figure>
-      <path
-        d="M13.49 5.48c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm-3.6 13.9l1-4.4 2.1 2v6h2v-7.5l-2.1-2 .6-3c1.3 1.5 3.3 2.5 5.5 2.5v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1l-5.2 2.2v4.7h2v-3.4l1.8-.7-1.6 8.1-4.9-1-.4 2 7 1.4z"
-      ></path>
+    <svg viewBox="0 0 40 50" class="rd-figure block h-14 w-auto md:h-16" data-rd-figure>
+      <defs>
+        <g id={`rd-body-${id}`}>
+          <line data-limb="legB-thigh"></line><line data-limb="legB-shin"></line>
+          <line data-limb="armB-upper"></line><line data-limb="armB-fore"></line>
+          <line data-limb="torso"></line>
+          <line data-limb="legA-thigh"></line><line data-limb="legA-shin"></line>
+          <line data-limb="armA-upper"></line><line data-limb="armA-fore"></line>
+          <circle data-limb="head" r="2.7"></circle>
+        </g>
+      </defs>
+      <use href={`#rd-body-${id}`} class="rd-halo" stroke-linecap="round" stroke-linejoin="round"></use>
+      <use href={`#rd-body-${id}`} class="rd-ink" stroke-linecap="round" stroke-linejoin="round"></use>
     </svg>
   </div>
 </div>
@@ -64,6 +73,44 @@ const d =
       const path = root.querySelector<SVGPathElement>('[data-rd-progress]')!
       const runner = root.querySelector<HTMLElement>('[data-rd-runner]')!
       const figure = root.querySelector<SVGElement>('[data-rd-figure]')!
+      const limb = (k: string) => figure.querySelector<SVGElement>(`[data-limb="${k}"]`)!
+      const seg = (k: string, x1: number, y1: number, x2: number, y2: number) => {
+        const el = limb(k)
+        el.setAttribute('x1', x1.toFixed(2))
+        el.setAttribute('y1', y1.toFixed(2))
+        el.setAttribute('x2', x2.toFixed(2))
+        el.setAttribute('y2', y2.toFixed(2))
+      }
+      const rad = Math.PI / 180
+      /** Punto a `len` desde (x,y) con ángulo medido desde la vertical (positivo = hacia adelante). */
+      const from = (x: number, y: number, len: number, deg: number) => [x + len * Math.sin(deg * rad), y + len * Math.cos(deg * rad)]
+      /** Pose del ciclo de carrera para la fase φ (radianes): piernas y brazos alternados. */
+      const pose = (phi: number) => {
+        const bob = -Math.abs(Math.cos(phi)) * 1.4
+        const hip: [number, number] = [18.5, 28 + bob]
+        const neck: [number, number] = [22, 15 + bob]
+        seg('torso', hip[0], hip[1], neck[0], neck[1])
+        const head = limb('head')
+        head.setAttribute('cx', '24.2')
+        head.setAttribute('cy', String(9.4 + bob))
+        for (const [side, off] of [['A', 0], ['B', Math.PI]] as const) {
+          const p = phi + off
+          // pierna: muslo adelante/atrás; la rodilla se dobla más cuando la pierna vuelve por detrás
+          const thigh = 38 * Math.sin(p) + 4
+          const bend = 18 + 62 * Math.max(0, -Math.cos(p))
+          const [kx, ky] = from(hip[0], hip[1], 9.5, thigh)
+          const [fx, fy] = from(kx, ky, 9.5, thigh - bend)
+          seg(`leg${side}-thigh`, hip[0], hip[1], kx, ky)
+          seg(`leg${side}-shin`, kx, ky, fx, fy)
+          // brazo: opuesto a la pierna del mismo lado, codo doblado ~90°
+          const upper = -42 * Math.sin(p) + 6
+          const sh: [number, number] = [21.4, 17 + bob]
+          const [ex, ey] = from(sh[0], sh[1], 7, upper)
+          const [hx, hy] = from(ex, ey, 6.5, upper + 95)
+          seg(`arm${side}-upper`, sh[0], sh[1], ex, ey)
+          seg(`arm${side}-fore`, ex, ey, hx, hy)
+        }
+      }
       const clip = root.querySelector<SVGRectElement>('[data-rd-clip]')!
       const total = path.getTotalLength()
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -82,9 +129,9 @@ const d =
         // de pie sobre el sendero (los pies en el punto), inclinado con la pendiente
         const slope = Math.atan2((ahead.y - pt.y) * sy, (ahead.x - pt.x) * sx) * (180 / Math.PI)
         runner.style.transform = `translate(${pt.x * sx}px, ${pt.y * sy}px) translate(-50%, -94%)`
-        // zancada: rebote ligado a la distancia recorrida, no al tiempo
-        const stride = Math.sin(len * 0.35)
-        figure.style.transform = `translateY(${(-Math.abs(stride) * 3).toFixed(2)}px) rotate(${(slope * 0.35 + 4).toFixed(2)}deg)`
+        // zancada ligada a la distancia recorrida (no al tiempo): corre cuando avanza, se detiene cuando no
+        pose(len * 0.1)
+        figure.style.transform = `rotate(${(slope * 0.35 + 6).toFixed(2)}deg)`
       }
 
       if (reduce) {
@@ -123,13 +170,22 @@ const d =
     will-change: transform;
   }
   .rd-figure {
-    transform-origin: 50% 100%;
-    fill: var(--color-forest);
-    stroke: var(--color-background);
-    stroke-width: 1.6px;
-    stroke-linejoin: round;
-    paint-order: stroke;
+    transform-origin: 50% 92%;
     overflow: visible;
+  }
+  .rd-figure line,
+  .rd-figure circle {
+    stroke-linecap: round;
+  }
+  .rd-halo {
+    stroke: var(--color-background);
+    stroke-width: 7.6px;
+    fill: var(--color-background);
+  }
+  .rd-ink {
+    stroke: var(--color-forest);
+    stroke-width: 4.2px;
+    fill: var(--color-forest);
   }
   .rd-shadow {
     width: 1.9rem;

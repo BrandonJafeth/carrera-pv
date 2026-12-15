@@ -68,7 +68,9 @@ const py = (e: number) => PH - ((e - minE) / (maxE - minE)) * PH
 const line = data.profile.map((p, i) => `${i ? 'L' : 'M'}${px(p.d).toFixed(1)} ${py(p.ele).toFixed(1)}`).join('')
 const area = `${line}L${PW} ${PH}L0 ${PH}Z`
 const yTicks = [minE, Math.round((minE + maxE) / 2), maxE]
-const xTicks = Array.from({ length: Math.floor(total) + 1 }, (_, i) => i)
+// Tramos cortos: marcas cada 0,5 km para que el eje no quede casi vacío
+const xStep = total < 3 ? 0.5 : 1
+const xTicks = Array.from({ length: Math.floor(total / xStep) + 1 }, (_, i) => i * xStep)
 
 const clientData = {
   geojson: data.geojson,
@@ -87,16 +89,16 @@ const clientData = {
 ---
 
 <div class="route-map" data-route-map={id}>
-  <ul class="mb-5 flex flex-wrap justify-center gap-2.5" aria-label="Datos de la ruta">
+  <dl class="route-stats mb-5" aria-label="Datos de la ruta">
     {
-      chips.map((c) => (
-        <li class="liquid-glass flex items-baseline gap-2 rounded-full px-4 py-2.5">
-          <span class="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-olive">{c.label}</span>
-          <span class="font-heading text-lg font-bold leading-none">{c.value}</span>
-        </li>
+      chips.map((c, i) => (
+        <div class:list={['route-stat liquid-glass', chips.length % 2 === 1 && i === chips.length - 1 && 'max-sm:col-span-2']}>
+          <dt class="text-[0.66rem] font-semibold uppercase tracking-[0.14em] text-olive">{c.label}</dt>
+          <dd class="font-heading text-lg font-bold leading-tight">{c.value}</dd>
+        </div>
       ))
     }
-  </ul>
+  </dl>
   {
     site.route.provisional && (
       <p class="mx-auto mb-5 flex max-w-2xl items-start gap-3 rounded-2xl border border-dashed border-olive/45 px-4 py-3 text-left text-sm leading-relaxed text-foreground/80 sm:items-center">
@@ -148,7 +150,7 @@ const clientData = {
 
   {
     variant === 'full' && (
-      <div class="mt-5 flex flex-wrap justify-center gap-2.5">
+      <div class="map-actions mt-5">
         <button type="button" class="btn liquid-glass-strong px-5 py-3 text-[0.75rem] text-foreground" data-map-recenter>
           <Icon name="locate-fixed" /> Recentrar ruta
         </button>
@@ -158,7 +160,7 @@ const clientData = {
         {gpxPublic && <a href={`/${site.route.gpx}`} download class="btn liquid-glass-strong px-5 py-3 text-[0.75rem] text-foreground">
           <Icon name="download" /> Descargar GPX
         </a>}
-        <a href={mapsUrl} target="_blank" rel="noopener" class="btn btn-forest px-5 py-3 text-[0.75rem]">
+        <a href={mapsUrl} target="_blank" rel="noopener" class="btn btn-forest map-actions-main px-5 py-3 text-[0.75rem]">
           <Icon name="navigation" /> Abrir salida en Google Maps
         </a>
       </div>
@@ -170,7 +172,9 @@ const clientData = {
       <figure class="liquid-glass mt-8 rounded-[2rem] p-5 md:p-7">
         <figcaption class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
           <span class="font-heading text-xl font-semibold uppercase tracking-wide">Perfil de elevación</span>
-          <span class="text-xs text-foreground/65">Pasa el dedo o el cursor · flechas ← → con el teclado</span>
+          <span class="text-xs text-foreground/65">
+            Pasa el dedo o el cursor<span class="hidden md:inline"> · flechas ← → con el teclado</span>
+          </span>
         </figcaption>
         <div class="flex gap-3">
           <div class="relative w-9 shrink-0 text-right text-[0.7rem] font-semibold tabular-nums text-foreground/60" aria-hidden="true">
@@ -180,7 +184,7 @@ const clientData = {
               </span>
             ))}
           </div>
-          <div class="min-w-0 flex-1">
+          <div class="mr-6 min-w-0 flex-1">
             <div
               class="profile relative h-40 touch-none select-none md:h-52"
               tabindex="0"
@@ -205,7 +209,7 @@ const clientData = {
             <div class="relative mt-2 h-4 text-[0.7rem] font-semibold tabular-nums text-foreground/60" aria-hidden="true">
               {xTicks.map((k) => (
                 <span class="absolute -translate-x-1/2" style={`left:${(k / total) * 100}%`}>
-                  {k}
+                  {k.toLocaleString('es-CR')}
                 </span>
               ))}
               <span class="absolute right-0 translate-x-full pl-2">km</span>
@@ -692,6 +696,83 @@ const clientData = {
     box-shadow:
       0 0 0 2px #f8f5e7,
       0 2px 6px rgba(23, 61, 41, 0.4);
+  }
+  /* Botones del mapa: grilla pareja en móvil (la acción principal ocupa todo el ancho), fila centrada desde sm */
+  .map-actions {
+    display: grid;
+    grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .map-actions:has(> :nth-child(3):last-child) {
+    --cols: 2;
+  }
+  /* Secundarias como mosaicos (ícono arriba); la principal primero y a lo ancho */
+  .map-actions > :not(.map-actions-main) {
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.75rem 0.4rem;
+    border-radius: 1rem;
+    font-size: 0.66rem;
+    letter-spacing: 0.04em;
+  }
+  .map-actions-main {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+  .map-actions > :not(.map-actions-main) :global(svg) {
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+  @media (min-width: 640px) {
+    .map-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.625rem;
+    }
+    .map-actions > :not(.map-actions-main) {
+      flex-direction: row;
+      gap: 0.5rem;
+      padding: 0.75rem 1.25rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+    }
+    .map-actions-main {
+      order: 0;
+    }
+    .map-actions > :not(.map-actions-main) :global(svg) {
+      width: 1.1em;
+      height: 1.1em;
+    }
+  }
+  /* Datos: grilla de 2 columnas en móvil (etiqueta arriba), pastillas en línea desde sm */
+  .route-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .route-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    border-radius: 1rem;
+    padding: 0.7rem 0.9rem 0.75rem;
+  }
+  @media (min-width: 640px) {
+    .route-stats {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.625rem;
+    }
+    .route-stat {
+      flex-direction: row;
+      align-items: baseline;
+      gap: 0.5rem;
+      border-radius: 9999px;
+      padding: 0.625rem 1rem;
+    }
   }
   .route-map :global(.poi-mark) {
     display: grid;

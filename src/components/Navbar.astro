@@ -8,8 +8,8 @@ const logo1x = cld(site.logo, 'f_auto,q_auto,w_120')
 const logo2x = cld(site.logo, 'f_auto,q_auto,w_240')
 ---
 
-<header class="fixed inset-x-0 top-3 z-50 md:top-4" data-nav>
-  <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 sm:px-8 md:grid md:grid-cols-[1fr_auto_1fr] lg:px-16">
+<header class="fixed inset-x-0 top-0 z-50 md:top-4" data-nav>
+  <div class="nav-bar mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 sm:px-8 md:grid md:grid-cols-[1fr_auto_1fr] lg:px-16">
     <a
       href="/"
       class="nav-logo justify-self-start rounded-full transition-transform duration-300 hover:scale-[1.04]"
@@ -21,7 +21,7 @@ const logo2x = cld(site.logo, 'f_auto,q_auto,w_240')
         alt={site.name}
         width="48"
         height="48"
-        class="size-11 drop-shadow-[0_4px_10px_rgba(10,30,20,0.35)] md:size-14"
+        class="size-10 drop-shadow-[0_3px_8px_rgba(10,30,20,0.25)] md:size-14"
         decoding="async"
       />
     </a>
@@ -53,7 +53,7 @@ const logo2x = cld(site.logo, 'f_auto,q_auto,w_240')
       <a
         href={site.cta.href}
         class:list={[
-          'btn btn-gold px-5 py-2.5 text-[0.78rem] md:px-6 md:py-3',
+          'btn btn-gold px-4 py-2.5 text-[0.72rem] md:px-6 md:py-3 md:text-[0.78rem]',
           isActive(site.cta.href) && 'ring-2 ring-cream/80 ring-offset-2 ring-offset-forest',
         ]}
         aria-current={isActive(site.cta.href) ? 'page' : undefined}
@@ -63,7 +63,7 @@ const logo2x = cld(site.logo, 'f_auto,q_auto,w_240')
       </a>
       <button
         type="button"
-        class="nav-toggle liquid-glass grid size-11 place-items-center rounded-full text-foreground md:hidden"
+        class="nav-toggle liquid-glass grid size-10 place-items-center rounded-full text-foreground md:hidden"
         aria-expanded="false"
         aria-controls="mobile-menu"
         aria-label="Abrir menú"
@@ -168,6 +168,24 @@ const logo2x = cld(site.logo, 'f_auto,q_auto,w_240')
 </script>
 
 <style>
+  /* Móvil: barra con relleno (sobre fotos y fondos oscuros los elementos sueltos se perdían) */
+  @media (max-width: 767px) {
+    .nav-bar {
+      padding-top: calc(0.5rem + env(safe-area-inset-top));
+      padding-bottom: 0.5rem;
+      background: rgba(250, 248, 236, 0.94);
+      backdrop-filter: blur(14px) saturate(160%);
+      -webkit-backdrop-filter: blur(14px) saturate(160%);
+      box-shadow:
+        0 1px 0 hsl(80 27% 32% / 0.16),
+        0 10px 24px -14px rgba(23, 61, 41, 0.45);
+    }
+    [data-nav] .nav-toggle {
+      background: transparent;
+      border-color: hsl(80 27% 32% / 0.25);
+      box-shadow: none;
+    }
+  }
   [data-nav].on-dark .nav-pill,
   [data-nav].on-dark .nav-toggle {
     background: rgba(255, 253, 244, 0.9);

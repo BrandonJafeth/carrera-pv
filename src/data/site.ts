@@ -34,8 +34,14 @@ export const site = {
     src: `${CLD}/v1797346096/605971888_2146823702515357_6845070650322330043_n_kjjqsh.jpg`,
     width: 1920,
     height: 1280,
-    alt: 'Grupo de corredores y caminantes de la edición anterior posando bajo el arco inflable de salida, sobre la gramilla y con árboles de fondo',
+    alt: 'Participantes de la edición 2025 junto al arco inflable de la llegada, sobre la gramilla y con árboles de fondo',
     credit: 'Foto: Obregon Photo',
+    /** Versión vertical para móvil (la horizontal pierde nitidez al recortarse en pantallas altas). */
+    mobile: {
+      src: `${CLD}/v1797346609/608074439_2146822835848777_6902405484312519574_n_srdct4.jpg`,
+      width: 1365,
+      height: 2048,
+    },
   },
   /** Open Graph: la foto del hero recortada a 1200×630. */
   get ogImage() {

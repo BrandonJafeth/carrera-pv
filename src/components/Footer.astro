@@ -95,15 +95,13 @@ const year = new Date().getFullYear()
       {
         sponsors.map((s, i) => (
           <>
-            <a
-              href={s.instagram}
-              target="_blank"
-              rel="noopener sponsored"
-              class="hover:text-accent"
-              aria-label={`Instagram de ${s.name}`}
-            >
-              @{s.handle}
-            </a>
+            {s.url ? (
+              <a href={s.url} target="_blank" rel="noopener sponsored" class="hover:text-accent">
+                {s.name}
+              </a>
+            ) : (
+              <span>{s.name}</span>
+            )}
             {i < sponsors.length - 1 && <span aria-hidden="true">·</span>}
           </>
         ))

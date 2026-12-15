@@ -28,7 +28,7 @@ const { eyebrow, heading, subtext, primary, secondary } = Astro.props
     </h2>
     <p class="mx-auto mb-10 mt-6 max-w-[26rem] text-base leading-relaxed text-cream/80 md:text-lg">{subtext}</p>
     <div class="flex flex-col items-center justify-center gap-3 sm:flex-row">
-      <a href={primary.href} class="btn btn-gold w-full px-9 py-4 text-base sm:w-auto md:text-lg">
+      <a href={primary.href} class="btn btn-gold w-full px-6 py-4 text-[0.95rem] sm:w-auto sm:px-9 md:text-lg">
         {primary.label}
         <Icon name="arrow-up-right" class="arrow" />
       </a>
@@ -37,7 +37,7 @@ const { eyebrow, heading, subtext, primary, secondary } = Astro.props
           <a
             href={secondary.href}
             {...(secondary.external ? { target: '_blank', rel: 'noopener' } : {})}
-            class="btn glass-dark-strong w-full px-9 py-4 text-base text-cream hover:bg-cream/15 sm:w-auto md:text-lg"
+            class="btn glass-dark-strong w-full whitespace-nowrap px-6 py-4 text-[0.95rem] text-cream hover:bg-cream/15 sm:w-auto sm:px-9 md:text-lg"
           >
             {secondary.icon && <Icon name={secondary.icon} />}
             {secondary.label}

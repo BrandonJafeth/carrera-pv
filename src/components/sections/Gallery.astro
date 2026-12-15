@@ -143,9 +143,18 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
     <div class="flex h-full flex-col">
       <div class="flex items-center justify-between px-4 py-3 text-cream md:px-6">
         <span class="font-heading text-lg font-medium tracking-wider tabular-nums" data-lb-counter aria-live="polite"></span>
-        <button type="button" class="lb-btn" data-lb-close aria-label="Cerrar">
-          <Icon name="x" class="size-6" />
-        </button>
+        <div class="flex items-center gap-2">
+          <a class="lb-dl" data-lb-download href="#" download>
+            <Icon name="download" class="size-5" />
+            <span class="lb-dl-text">
+              <span>Descargar</span>
+              <span class="lb-dl-meta" data-lb-size></span>
+            </span>
+          </a>
+          <button type="button" class="lb-btn" data-lb-close aria-label="Cerrar">
+            <Icon name="x" class="size-6" />
+          </button>
+        </div>
       </div>
       <div class="relative flex min-h-0 flex-1 items-center justify-center px-2 md:px-20" data-lb-stage>
         <span class="lb-spinner" data-lb-spinner aria-hidden="true"></span>
@@ -183,6 +192,14 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
       const spinner = dlg.querySelector<HTMLElement>('[data-lb-spinner]')!
       const errorEl = dlg.querySelector<HTMLElement>('[data-lb-error]')!
       const prev = dlg.querySelector<HTMLButtonElement>('[data-lb-prev]')!
+      const dl = dlg.querySelector<HTMLAnchorElement>('[data-lb-download]')!
+      const dlSize = dlg.querySelector<HTMLElement>('[data-lb-size]')!
+      /** Archivo original tal como se subió (sin recomprimir), forzado como descarga con nombre legible. */
+      const downloadUrl = (b: HTMLElement, n: number) => {
+        const ed = b.closest<HTMLElement>('[data-edition]')?.dataset.edition ?? ''
+        const name = `pueblo-viejo${ed ? `-${ed}` : ''}-${String(n).padStart(2, '0')}`
+        return b.dataset.src!.replace(/\/(image|video)\/upload\//, `/$1/upload/fl_attachment:${name}/`)
+      }
       /** Ancho pedido a Cloudinary según la pantalla (múltiplos de 400, máx. 2400). */
       const fullUrl = (b: HTMLElement) => {
         const src = b.dataset.src!
@@ -304,6 +321,17 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
         }
         caption.textContent = b.dataset.alt || ''
         counter.textContent = `${idx + 1} / ${list.length}`
+        // número estable de la foto dentro de su edición (no depende del filtro)
+        const all = [...root.querySelectorAll<HTMLElement>('[data-lb-item]')]
+        const ed = b.closest<HTMLElement>('[data-edition]')?.dataset.edition
+        const num = all.filter((x) => x.closest<HTMLElement>('[data-edition]')?.dataset.edition === ed).indexOf(b) + 1
+        dl.href = downloadUrl(b, num)
+        const isVideo = type === 'video'
+        dlSize.textContent = isVideo ? 'Video original' : `${b.dataset.w} × ${b.dataset.h} px`
+        dl.setAttribute(
+          'aria-label',
+          isVideo ? 'Descargar video original' : `Descargar foto en máxima calidad, ${b.dataset.w} por ${b.dataset.h} píxeles`,
+        )
         const single = list.length < 2
         prev.hidden = single
         next.hidden = single
@@ -483,6 +511,40 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
   }
   .lb-btn:hover {
     background: rgba(248, 245, 231, 0.2);
+  }
+  .lb-dl {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.9rem;
+    padding: 0.35rem 1.1rem 0.35rem 0.9rem;
+    border-radius: 9999px;
+    background: var(--color-cream);
+    color: var(--color-forest);
+    font-weight: 700;
+    transition: background-color 0.2s;
+  }
+  .lb-dl:hover {
+    background: hsl(48 60% 98%);
+  }
+  .lb-dl :global(svg) {
+    color: var(--color-accent);
+  }
+  .lb-dl-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .lb-dl-meta {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.85;
   }
   .lb-nav {
     position: absolute;

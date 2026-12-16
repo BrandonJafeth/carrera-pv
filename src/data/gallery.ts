@@ -1,9 +1,9 @@
 /**
- * Galería — fotos y videos en Cloudinary (© Obregon Photo).
+ * Galería — fotos y videos en Cloudinary (2025: © Obregon Photo).
  * Agregar un objeto por archivo. `src` = URL de Cloudinary SIN transformaciones;
  * el componente agrega f_auto,q_auto,w_… según el tamaño de pantalla.
  * width/height = tamaño real del original (define la proporción en la grilla, sin recortes).
- * Cada foto lleva su edición ('2025' | '2026'). En /galeria cada año es una pestaña;
+ * Cada foto lleva su edición ('2019' | '2025' | '2026'). En /galeria cada año es una pestaña;
  * mientras 2026 no tenga fotos, su pestaña muestra el estado "Esperando la salida".
  * `home: true` = aparece en la vista previa de Inicio.
  */
@@ -15,12 +15,13 @@ export type GalleryItem = {
   alt: string
   width: number
   height: number
-  edition: '2025' | '2026'
+  edition: '2019' | '2025' | '2026'
   home?: boolean
 }
 
 /** En orden cronológico: así se dibujan las pestañas (de la edición pasada a la que viene). */
 export const editions: { id: GalleryItem['edition']; note: string }[] = [
+  { id: '2019', note: 'Archivo' },
   { id: '2025', note: 'Edición anterior' },
   { id: '2026', note: '27 de diciembre' },
 ]
@@ -53,3 +54,94 @@ export const gallery: GalleryItem[] = [
 
 // Vista previa de Inicio: mezcla de grupo, llegada y retrato
 for (const i of [0, 2, 13, 10, 12, 21]) gallery[i].home = true
+
+/* ── Ediciones cargadas desde Cloudinary por etiqueta ─────────────────────────
+ * Subir las fotos a Cloudinary y ponerles la etiqueta (p. ej. `galeria-2026`).
+ * En el build se lee https://res.cloudinary.com/<cloud>/image/list/<tag>.json
+ * (requiere "Resource list" sin restringir en Settings → Security).
+ * `pick` = curaduría: solo esas fotos, en ese orden, con su texto alternativo.
+ * Sin `pick` entran todas las de la etiqueta (alt desde el campo "alt" de Cloudinary
+ * o `fallbackAlt`).
+ */
+type TagEdition = {
+  edition: GalleryItem['edition']
+  tag: string
+  fallbackAlt: string
+  pick?: [publicId: string, alt: string][]
+}
+type ListResource = {
+  public_id: string
+  version: number
+  format: string
+  width: number
+  height: number
+  context?: { custom?: { alt?: string } }
+}
+
+const CLD_CLOUD = 'dkwvaxxdw'
+
+const tagEditions: TagEdition[] = [
+  {
+    edition: '2019',
+    tag: 'galeria-2019',
+    fallbackAlt: 'Participantes de la edición 2019 en el camino de Pueblo Viejo',
+    pick: [
+      ['9CF656F0-29EC-4F72-8125-44CE348F692C_bowzc2', 'Dos corredores se toman una selfi en un potrero verde, uno con chaleco de hidratación y el pulgar arriba'],
+      ['IMG_6385_xdhx57', 'Corredor por un camino de tierra entre árboles altos y sombra'],
+      ['IMG_6401_yeoi7g', 'Corredora por un camino de tierra bajo la sombra de los árboles'],
+      ['IMG_6402_gndc8l', 'Corredor con número en el pecho posa con el pulgar arriba junto al bosque'],
+      ['IMG_6393_e9haax', 'Corredora de camiseta rosada pasa junto a un charco, con potreros y cerros de fondo'],
+      ['IMG_6395_oew92u', 'Corredora avanza por el camino de tierra junto a la cerca de alambre y los potreros'],
+      ['IMG_6396_nhg3ur', 'Corredor de camiseta roja corre por el camino de tierra bajo los árboles'],
+      ['IMG_6403_ewzycr', 'Dos participantes caminan por el camino de tierra con los potreros de fondo'],
+      ['IMG_6405_vfougk', 'Caminante de camiseta celeste avanza con los brazos abiertos por el camino'],
+      ['IMG_6407_1_naw4q9', 'Grupo de participantes camina por el camino de tierra junto a la cerca'],
+      ['IMG_6408_nadbb2', 'Varias participantes caminan a paso rápido por el camino con charcos'],
+      ['IMG_6410_qp8ind', 'Dos caminantes con gorra pasan de cerca por el camino de tierra'],
+      ['IMG_6413_ji4egq', 'Participante de camiseta celeste estira el brazo mientras avanza por el camino'],
+      ['IMG_6419_enllzi', 'Dos corredoras avanzan por el camino, con cerros verdes de fondo'],
+      ['IMG_6421_smkpim', 'Corredora de camiseta turquesa avanza bajo los árboles con cerros de fondo'],
+      ['IMG_6424_lgwx77', 'Corredor de camiseta azul avanza por el camino de tierra a la sombra'],
+      ['IMG_6429_abic9l', 'Dos corredores de camiseta roja corren juntos por el camino'],
+      ['IMG_6430_xn8eop', 'Dos corredores con número en el pecho avanzan por el camino bajo los árboles'],
+      ['IMG_6433_tyioh1', 'Corredora de top amarillo avanza por el camino con cerros de fondo'],
+      ['IMG_6434_2_b46vd8', 'Corredor de camiseta verde fosforescente con número avanza hacia la cámara'],
+      ['IMG_6439_a3im4u', 'Corredora de camiseta roja llega corriendo por el camino de tierra'],
+      ['57652CB6-38D9-4C19-9E77-018A7C939D63_sajg8g', 'Corredores sonrientes comparten el desayuno en una mesa después de la carrera'],
+    ],
+  },
+]
+
+async function loadTag(t: TagEdition): Promise<GalleryItem[]> {
+  const url = `https://res.cloudinary.com/${CLD_CLOUD}/image/list/${t.tag}.json`
+  let resources: ListResource[]
+  try {
+    const res = await fetch(url)
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    resources = ((await res.json()) as { resources: ListResource[] }).resources
+  } catch (err) {
+    // No romper el build si Cloudinary falla: la edición queda vacía y se avisa en consola.
+    console.warn(`[galería] No se pudo leer la etiqueta "${t.tag}" (${url}): ${err}`)
+    return []
+  }
+  const byId = new Map(resources.map((r) => [r.public_id, r]))
+  const toItem = (r: ListResource, alt: string): GalleryItem => ({
+    type: 'image',
+    src: `https://res.cloudinary.com/${CLD_CLOUD}/image/upload/v${r.version}/${r.public_id}.${r.format}`,
+    alt,
+    width: r.width,
+    height: r.height,
+    edition: t.edition,
+  })
+  if (t.pick) {
+    const missing = t.pick.filter(([id]) => !byId.has(id)).map(([id]) => id)
+    if (missing.length) console.warn(`[galería] "${t.tag}" ya no tiene: ${missing.join(', ')}`)
+    return t.pick.filter(([id]) => byId.has(id)).map(([id, alt]) => toItem(byId.get(id)!, alt))
+  }
+  return resources
+    .sort((a, b) => a.public_id.localeCompare(b.public_id))
+    .map((r) => toItem(r, r.context?.custom?.alt ?? t.fallbackAlt))
+}
+
+// Se agregan al final: los índices de arriba (vista previa de Inicio) no cambian.
+for (const items of await Promise.all(tagEditions.map(loadTag))) gallery.push(...items)

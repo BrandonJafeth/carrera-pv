@@ -87,6 +87,8 @@ export const site = {
       label: string
     },
     ics: '/pueblo-viejo-2026.ics',
+    /** Apertura de inscripciones (schema.org offers.validFrom). */
+    registrationOpensISO: '2026-08-05T00:00:00-06:00',
     organizer: 'Ronald Acosta',
   },
 

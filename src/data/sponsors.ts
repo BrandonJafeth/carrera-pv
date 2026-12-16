@@ -23,7 +23,12 @@ export type Ally = { handle: string; instagram: string }
 export const sponsors: Sponsor[] = [
   { name: 'Vargas Autorepuestos', logo: `${CLD}/v1797354777/IMG-20261215-WA0002.jpg_h3syog.jpg`, fx: 'e_make_transparent:12' },
   { name: 'El Alto Nicoya', logo: `${CLD}/v1797354777/IMG-20261215-WA0003.jpg_r4s67w.jpg`, fx: 'e_make_transparent:18' },
-  { name: 'Mini Súper Licorera La Farmacia', logo: `${CLD}/v1797354777/IMG-20261215-WA0004.jpg_goyg2r.jpg`, fx: 'r_max' },
+  {
+    name: 'Mini Súper Licorera La Farmacia',
+    logo: `${CLD}/v1797354777/IMG-20261215-WA0004.jpg_goyg2r.jpg`,
+    url: 'https://www.facebook.com/profile.php?id=61583462351543',
+    fx: 'r_max',
+  },
   { name: 'ADI Pueblo Viejo', logo: `${CLD}/v1797354777/IMG-20261215-WA0005.jpg_xhhlqh.jpg`, fx: 'e_make_transparent:12' },
   { name: 'C.R.I. Pueblo Viejo', logo: `${CLD}/v1797354777/IMG-20261215-WA0006.jpg_fnsyeb.jpg`, fx: 'e_make_transparent:12' },
   { name: 'Jardinería Eclipse', logo: `${CLD}/v1797354777/IMG-20261215-WA0007.jpg_paoipz.jpg`, fx: 'r_max' },

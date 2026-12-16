@@ -65,6 +65,7 @@ const jsonLd = {
     name: site.event.place,
     address: {
       '@type': 'PostalAddress',
+      streetAddress: 'Pueblo Viejo',
       addressLocality: 'Nicoya',
       addressRegion: site.event.region,
       addressCountry: site.event.country,
@@ -79,9 +80,12 @@ const jsonLd = {
     price: p.amount,
     priceCurrency: 'CRC',
     availability: 'https://schema.org/InStock',
+    validFrom: site.event.registrationOpensISO,
     url: new URL('/inscribete', site.url).toString(),
   })),
   organizer: { '@type': 'Person', name: site.event.organizer, url: site.url },
+  // En una carrera recreativa quienes "se presentan" son los participantes
+  performer: { '@type': 'PerformingGroup', name: `Corredores y caminantes de la ${site.name}` },
   isAccessibleForFree: false,
   inLanguage: site.locale,
 }

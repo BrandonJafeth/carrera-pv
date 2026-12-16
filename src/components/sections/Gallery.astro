@@ -29,7 +29,7 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
 <div data-gallery={id}>
   {
     showFilters && (
-      <div class="year-tabs" role="tablist" aria-label="Edición">
+      <div class="year-tabs" role="tablist" aria-label="Edición" style={`--tabs:${editions.length}`}>
         {editions.map((e, i) => (
           <>
             {i > 0 && <span class="year-trail" aria-hidden="true" />}
@@ -159,7 +159,7 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
       <div class="relative flex min-h-0 flex-1 items-center justify-center px-2 md:px-20" data-lb-stage>
         <span class="lb-spinner" data-lb-spinner aria-hidden="true"></span>
         <p class="hidden text-center text-sm text-cream/80" data-lb-error>No se pudo cargar la foto. Revisa tu conexión.</p>
-        <img data-lb-img alt="" class="lb-media hidden rounded-xl object-contain" />
+        <img data-lb-img alt="" draggable="false" class="lb-media hidden rounded-xl object-contain" />
         <video data-lb-video controls playsinline class="lb-media hidden rounded-xl"></video>
         <button type="button" class="lb-btn lb-nav left-2 md:left-6" data-lb-prev aria-label="Foto anterior">
           <Icon name="chevron-left" class="size-6" />
@@ -268,6 +268,8 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
       })
 
       let token = 0
+      /** Foto que se está descargando: al saltar rápido se cancela para no gastar datos. */
+      let pending: HTMLImageElement | null = null
       const next = dlg.querySelector<HTMLButtonElement>('[data-lb-next]')!
       let list: HTMLButtonElement[] = []
       let idx = 0
@@ -303,7 +305,9 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
           if (img.src !== url) {
             spinner.classList.remove('hidden')
             img.classList.add('is-loading')
+            if (pending) pending.src = ''
             const pre = new Image()
+            pending = pre
             pre.onload = () => {
               if (my !== token) return
               img.src = url
@@ -335,15 +339,18 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
         const single = list.length < 2
         prev.hidden = single
         next.hidden = single
-        // precargar la siguiente imagen
-        const n = list[(idx + 1) % list.length]
-        if (n && n !== b && n.dataset.type !== 'video') new Image().src = fullUrl(n)
+        // precargar la siguiente y la anterior (para ir y volver sin esperar)
+        for (const d of [1, -1]) {
+          const n = list[(idx + d + list.length) % list.length]
+          if (n && n !== b && n.dataset.type !== 'video') new Image().src = fullUrl(n)
+        }
       }
 
       const open = (b: HTMLButtonElement) => {
         list = visible()
         opener = b
         show(list.indexOf(b))
+        window.getSelection()?.removeAllRanges()
         document.documentElement.style.overflow = 'hidden'
         document.documentElement.style.overscrollBehaviorX = 'none'
         dlg.showModal()
@@ -382,6 +389,8 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
         () => {
           stopVideo()
           token++
+          if (pending) pending.src = ''
+          pending = null
           img.removeAttribute('src')
           img.classList.add('hidden')
           spinner.classList.add('hidden')
@@ -486,6 +495,14 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
     /* el swipe horizontal es nuestro: evita el gesto "atrás" del navegador */
     overscroll-behavior: contain;
     touch-action: pan-y pinch-zoom;
+    /* Clics rápidos en las flechas = doble clic: sin esto el navegador selecciona
+       la foto y el color de ::selection la tiñe de crema */
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .lightbox img {
+    -webkit-user-drag: none;
   }
   .lightbox::backdrop {
     background: hsl(148 45% 8% / 0.6);
@@ -577,7 +594,7 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
   .lb-nav[hidden] {
     display: none;
   }
-  /* ── Pestañas por año: dos años unidos por un tramo de sendero ── */
+  /* ── Pestañas por año: años unidos por tramos de sendero ── */
   .year-tabs {
     display: flex;
     align-items: flex-start;
@@ -598,7 +615,8 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
   .year-num {
     font-family: var(--font-heading);
     font-weight: 700;
-    font-size: clamp(2.9rem, 13vw, 6rem);
+    /* 8vw deja caber 3 años + 2 tramos desde ~520px; debajo pasa a cuadrícula */
+    font-size: clamp(2.4rem, 8vw, 6rem);
     line-height: 0.9;
     letter-spacing: 0.01em;
     font-variant-numeric: lining-nums;
@@ -655,12 +673,41 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
     height: 5px;
     background: radial-gradient(circle, hsl(80 27% 32% / 0.45) 2px, transparent 2.5px) 0 50% / 12px 5px repeat-x;
   }
-  @media (max-width: 520px) {
+  /* Con 3 años la línea "nota · fotos" se parte: bajo 1024px va apilada y sin separador */
+  @media (max-width: 1023px) {
     .year-meta {
       flex-direction: column;
-      font-size: 0.72rem;
-      letter-spacing: 0.06em;
       line-height: 1.5;
+    }
+    .year-meta-sep {
+      display: none;
+    }
+  }
+  @media (max-width: 520px) {
+    /* Celular: columnas iguales, sin tramos; el subrayado dorado marca el año activo */
+    .year-tabs {
+      display: grid;
+      grid-template-columns: repeat(var(--tabs, 3), minmax(0, 1fr));
+      gap: 0.25rem;
+      margin-bottom: 2.25rem;
+    }
+    .year-trail {
+      display: none;
+    }
+    .year-tab {
+      padding-inline: 0.25rem;
+    }
+    .year-num {
+      font-size: clamp(2.1rem, 11.5vw, 2.9rem);
+    }
+    .year-meta {
+      flex-direction: column;
+      font-size: 0.66rem;
+      letter-spacing: 0.06em;
+      line-height: 1.45;
+    }
+    .year-meta > span {
+      white-space: normal;
     }
     .year-meta-sep {
       display: none;

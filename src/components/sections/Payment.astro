@@ -40,10 +40,22 @@ const qr: string | null = null
         qr ? (
           <img src={qr} alt={`Código QR para pagar por SINPE Móvil al ${site.sinpe.number}`} width="220" height="220" class="mt-8 rounded-2xl bg-cream p-3" />
         ) : (
-          <div class="mt-8 flex items-center gap-3 rounded-2xl border border-dashed border-cream/25 p-4 text-sm text-cream/70">
-            <Icon name="qr-code" class="size-8 shrink-0 text-cream/50" />
-            Código QR de SINPE disponible pronto.
-          </div>
+          /* SINPE Móvil no tiene un enlace universal (cada banco usa su app): guía corta con los montos */
+          <ol class="sinpe-steps mt-8 border-t border-cream/15 pt-6 text-[0.95rem] leading-snug text-cream/85">
+            <li>
+              Abre la app de tu banco y entra a <strong class="font-semibold text-cream">SINPE Móvil</strong>.
+            </li>
+            <li>
+              Pega el número que copiaste y escribe el monto:
+              <span class="mt-2 flex flex-wrap gap-2">
+                <span class="amount">{site.prices.basic.label} <span>básico</span></span>
+                <span class="amount">{site.prices.shirt.label} <span>con camiseta</span></span>
+              </span>
+            </li>
+            <li>
+              En el detalle pon <strong class="font-semibold text-cream">tu nombre completo</strong> y guarda el comprobante.
+            </li>
+          </ol>
         )
       }
     </article>
@@ -119,3 +131,55 @@ const qr: string | null = null
   }
   document.addEventListener('astro:page-load', initCopy)
 </script>
+
+<style>
+  .sinpe-steps {
+    counter-reset: paso;
+    display: grid;
+    gap: 1rem;
+  }
+  .sinpe-steps > li {
+    counter-increment: paso;
+    position: relative;
+    padding-left: 2.4rem;
+  }
+  .sinpe-steps > li::before {
+    content: counter(paso);
+    position: absolute;
+    left: 0;
+    top: -0.1rem;
+    display: grid;
+    place-items: center;
+    width: 1.65rem;
+    height: 1.65rem;
+    border-radius: 9999px;
+    background: hsl(40 49% 44% / 0.18);
+    box-shadow: inset 0 0 0 1px hsl(40 49% 44% / 0.55);
+    color: var(--color-accent);
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+  .amount {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    border-radius: 9999px;
+    padding: 0.3rem 0.8rem;
+    background: rgba(248, 245, 231, 0.08);
+    box-shadow: inset 0 0 0 1px rgba(248, 245, 231, 0.16);
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--color-accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .amount > span {
+    font-family: var(--font-body);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(248, 245, 231, 0.7);
+  }
+</style>

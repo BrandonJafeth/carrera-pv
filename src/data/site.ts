@@ -92,6 +92,19 @@ export const site = {
     organizer: 'Ronald Acosta',
   },
 
+  /** Zumba al finalizar (afiche oficial). Gratis para inscritos. */
+  zumba: {
+    time: '9:00 a. m.',
+    startISO: '2026-12-27T09:00:00-06:00',
+    place: 'Salón Comunal',
+    instructor: 'Yanela Briones',
+    guestPrice: 2000,
+    guestLabel: formatCRC(2000),
+  },
+
+  /** El evento no tiene fines de lucro: lo recaudado vuelve a la comunidad. */
+  community: 'Sin fines de lucro: lo recaudado se invierte en mejoras para la comunidad de Pueblo Viejo.',
+
   prices: {
     basic: { name: 'Paquete básico', amount: 10000, label: formatCRC(10000) },
     shirt: { name: 'Paquete con camiseta', amount: 15000, label: formatCRC(15000) },

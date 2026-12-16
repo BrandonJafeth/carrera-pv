@@ -44,6 +44,14 @@ const faq = [
     q: '¿A qué hora es la salida?',
     a: 'El domingo 27 de diciembre de 2026 a las 7:00 a. m. La meta cierra entre las 11:00 a. m. y las 12:00 m. d.: hay tiempo de sobra para caminar los 7 km.',
   },
+  {
+    q: '¿Puedo ir a la zumba sin inscribirme en la carrera?',
+    a: `Sí. La zumba es a las ${site.zumba.time} en el ${site.zumba.place}, con la instructora ${site.zumba.instructor}. Es gratis para las personas inscritas; si no estás inscrito, cuesta ${site.zumba.guestLabel}.`,
+  },
+  {
+    q: '¿A dónde va el dinero de la inscripción?',
+    a: 'El evento no tiene fines de lucro. Lo recaudado se invierte en mejoras para la misma comunidad de Pueblo Viejo.',
+  },
   { q: '¿A quién le pregunto si tengo dudas?', a: `A ${c1.name} (${c1.phone}) o a ${c2.name} (${c2.phone}).` },
   // TODO: hora de entrega de paquetes, punto exacto de salida, edad mínima, qué pasa si llueve, mascotas.
 ]
@@ -87,6 +95,29 @@ const jsonLd = {
   // En una carrera recreativa quienes "se presentan" son los participantes
   performer: { '@type': 'PerformingGroup', name: `Corredores y caminantes de la ${site.name}` },
   isAccessibleForFree: false,
+  subEvent: {
+    '@type': 'Event',
+    name: `Zumba · ${site.name}`,
+    description: `Sesión de zumba con la instructora ${site.zumba.instructor}. Gratis para inscritos en la carrera; ${site.zumba.guestLabel} para no inscritos.`,
+    startDate: site.zumba.startISO,
+    endDate: site.event.endISO,
+    eventStatus: 'https://schema.org/EventScheduled',
+    eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+    location: {
+      '@type': 'Place',
+      name: `${site.zumba.place} de Pueblo Viejo`,
+      address: { '@type': 'PostalAddress', addressLocality: 'Nicoya', addressRegion: site.event.region, addressCountry: site.event.country },
+    },
+    offers: {
+      '@type': 'Offer',
+      name: 'Entrada para no inscritos',
+      price: site.zumba.guestPrice,
+      priceCurrency: 'CRC',
+      availability: 'https://schema.org/InStock',
+      validFrom: site.event.registrationOpensISO,
+      url: site.url,
+    },
+  },
   inLanguage: site.locale,
 }
 

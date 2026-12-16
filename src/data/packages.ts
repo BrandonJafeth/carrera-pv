@@ -10,7 +10,11 @@ export const packageIncludes: Feature[] = [
   { icon: 'camera', title: 'Fotografía', text: 'Fotos de tu recorrido para recordar el día.' },
   { icon: 'medal', title: 'Medalla', text: 'Para todos los que crucen la meta.' },
   { icon: 'coffee', title: 'Desayuno gratis', text: 'Para recargar energía al terminar.' },
-  { icon: 'music', title: 'Zumba gratis', text: 'Sesión de zumba al finalizar, para todos los participantes.' },
+  {
+    icon: 'music',
+    title: 'Zumba gratis',
+    text: `A las ${site.zumba.time} en el ${site.zumba.place}, con ${site.zumba.instructor}. Sin inscripción: ${site.zumba.guestLabel}.`,
+  },
 ]
 
 export const plans = [

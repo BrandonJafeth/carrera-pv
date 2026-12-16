@@ -50,6 +50,13 @@ export const site = {
       height: 2048,
     },
   },
+  /** Camiseta oficial (paquete con camiseta): foto de frente y espalda, 4:3. */
+  shirtImage: {
+    src: `${CLD}/v1797382005/WhatsApp_Image_2026-12-15_at_6.42.18_PM_oglhtg.jpg`,
+    width: 1448,
+    height: 1086,
+    alt: 'Camiseta oficial vista de frente y de espalda: tela negra con curvas de nivel en dorado y azul, el texto “Carrera de montaña Pueblo Viejo” en el pecho y los logos de los patrocinadores',
+  },
   /** Open Graph: la foto del hero recortada a 1200×630. */
   get ogImage() {
     return cld(this.heroImage.src, 'c_fill,g_auto,w_1200,h_630,f_jpg,q_auto')
@@ -96,6 +103,9 @@ export const site = {
 
   formUrl:
     'https://docs.google.com/forms/d/e/1FAIpQLSfZZydyoxSqz7Njl3EU2ERD_rz92QfN9lWWNprtuJSftel_6w/viewform',
+
+  /** QR que abre formUrl (verificado al decodificarlo). e_trim quita el margen; el blanco lo pone el CSS. */
+  formQr: `${CLD}/e_trim/c_pad,w_400,h_400,b_white/f_png/v1797382286/WhatsApp_Image_2026-12-15_at_6.50.58_PM_lmvfjd.jpg`,
 
   contacts: [
     {

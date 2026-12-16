@@ -61,6 +61,22 @@ const qr: string | null = null
         </a>
         <p class="mt-3 text-center text-sm text-foreground/65">{formNote}</p>
       </div>
+      {/* En computadora: escanear con el celular. En el celular ya está el botón. */}
+      <div class="mt-8 hidden items-center gap-5 border-t border-olive/20 pt-8 md:flex">
+        <img
+          src={site.formQr}
+          alt="Código QR que abre el formulario de inscripción"
+          width="400"
+          height="400"
+          loading="lazy"
+          decoding="async"
+          class="size-32 shrink-0 rounded-2xl bg-white p-2.5 shadow-[0_4px_16px_rgba(23,61,41,0.08)]"
+        />
+        <p class="text-[0.95rem] leading-relaxed text-foreground/75">
+          <span class="block font-semibold text-foreground">¿Estás en la computadora?</span>
+          Escanea el código con la cámara del celular y llena el formulario desde ahí.
+        </p>
+      </div>
     </article>
   </div>
 </section>

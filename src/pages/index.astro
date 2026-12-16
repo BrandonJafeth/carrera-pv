@@ -13,6 +13,7 @@ import Gallery from '../components/sections/Gallery.astro'
 import Faq from '../components/sections/Faq.astro'
 import Sponsors from '../components/sections/Sponsors.astro'
 import CtaBanner from '../components/sections/CtaBanner.astro'
+import ShirtShowcase from '../components/sections/ShirtShowcase.astro'
 import SectionHeader from '../components/ui/SectionHeader.astro'
 import Icon from '../components/ui/Icon.astro'
 import { packageIncludes, plans, packagesNote } from '../data/packages'
@@ -37,7 +38,7 @@ const faq = [
   },
   {
     q: '¿Qué incluye el paquete?',
-    a: 'Número, ruta marcada, puestos de hidratación, puestos de asistencia, fotografía, medalla y desayuno gratis. El paquete con camiseta incluye además la camiseta oficial.',
+    a: 'Número, ruta marcada, puestos de hidratación, puestos de asistencia, fotografía, medalla, desayuno gratis y una sesión de zumba gratis al finalizar. El paquete con camiseta incluye además la camiseta oficial.',
   },
   {
     q: '¿A qué hora es la salida?',
@@ -101,7 +102,7 @@ const media = (i: number) => ({ src: gallery[i].src, alt: gallery[i].alt, width:
 <BaseLayout
   title="Inicio"
   fullTitle="Carrera Pueblo Viejo 2026 · Carrera y caminata 7 km en Nicoya, Guanacaste"
-  description="Carrera y caminata de 7 km en Pueblo Viejo de Nicoya, Guanacaste. Domingo 27 de diciembre de 2026, 7:00 a. m. Para todo nivel, con medalla y desayuno. Desde ₡10 000."
+  description="Carrera y caminata de 7 km en Pueblo Viejo de Nicoya, Guanacaste. Domingo 27 de diciembre de 2026, 7:00 a. m. Para todo nivel, con medalla, desayuno y zumba gratis. Desde ₡10 000."
   jsonLd={[jsonLd, faqJsonLd]}
 >
   <HeroHome
@@ -129,7 +130,7 @@ const media = (i: number) => ({ src: gallery[i].src, alt: gallery[i].alt, width:
       {
         eyebrow: 'LA EXPERIENCIA',
         title: 'NATURALEZA, COMUNIDAD Y DEPORTE',
-        text: 'Una mañana de domingo al aire libre en Guanacaste. Número, ruta marcada, puestos de hidratación y de asistencia, fotografía del recorrido, medalla y desayuno gratis al terminar.',
+        text: 'Una mañana de domingo al aire libre en Guanacaste. Número, ruta marcada, puestos de hidratación y de asistencia, fotografía del recorrido, medalla, desayuno gratis y zumba para cerrar la mañana.',
         button: { label: 'Ver galería', href: '/galeria' },
         media: media(12),
       },
@@ -139,6 +140,13 @@ const media = (i: number) => ({ src: gallery[i].src, alt: gallery[i].alt, width:
   <FeaturesGrid eyebrow="TODO LO QUE NECESITAS" heading="EL PAQUETE INCLUYE" items={packageIncludes} id="incluye-title" />
 
   <Packages eyebrow="INVERSIÓN" heading="ELIGE TU PAQUETE" plans={plans} note={packagesNote} />
+
+  <ShirtShowcase
+    heading="LA CAMISETA OFICIAL"
+    text="Negra, con curvas de nivel en dorado y azul, como los caminos y el río de Pueblo Viejo. Viene incluida en el paquete con camiseta."
+    image={site.shirtImage}
+    button={{ label: 'Quiero mi camiseta', href: '/inscribete' }}
+  />
 
   <RoutePreview
     eyebrow="MAPA Y PERFIL"

@@ -1,0 +1,93 @@
+---
+/**
+ * Camiseta oficial: continúa la banda de paquetes (mismo fondo, sin padding superior)
+ * y muestra el producto del paquete con camiseta. Foto 4:3 nativa (frente y espalda).
+ */
+import { site, cld } from '../../data/site'
+import Icon from '../ui/Icon.astro'
+
+interface Props {
+  heading: string
+  text: string
+  image: { src: string; alt: string; width: number; height: number }
+  button: { label: string; href: string }
+  class?: string
+}
+const { heading, text, image, button, class: cls = 'bg-background' } = Astro.props
+const { shirt } = site.prices
+const [sym, num] = shirt.label.startsWith('₡') ? ['₡', shirt.label.slice(1)] : ['', shirt.label]
+---
+
+<section id="camiseta" class:list={['-mt-6 px-5 pb-24 sm:px-8 md:-mt-10 md:pb-32', cls]} aria-labelledby="camiseta-title">
+  <article
+    class="reveal mx-auto flex max-w-6xl flex-col items-center gap-10 border-t border-olive/20 pt-16 md:flex-row md:gap-16 md:pt-20"
+  >
+    <div class="w-full md:w-[40%]">
+      <h2
+        id="camiseta-title"
+        class="font-heading text-[clamp(2.25rem,5vw,3.5rem)] font-semibold uppercase leading-[0.95] text-balance"
+      >
+        {heading}
+      </h2>
+      <div class="my-6 flex items-center gap-1.5" aria-hidden="true">
+        <span class="h-1 w-10 rounded-full bg-accent"></span>
+        <span class="h-1 w-3 rounded-full bg-accent-2"></span>
+        <span class="h-1 w-1.5 rounded-full bg-olive"></span>
+      </div>
+      <p class="max-w-[52ch] text-base leading-[1.75] text-foreground/75 md:text-[1.05rem]">{text}</p>
+
+      <p class="mt-8 flex items-end gap-4">
+        <span class="flex items-start font-heading font-bold leading-none tabular-nums text-foreground">
+          <span class="mr-0.5 mt-1 text-2xl">{sym}</span>
+          <span class="text-5xl">{num}</span>
+        </span>
+        <span class="pb-1 text-xs font-semibold uppercase leading-snug tracking-[0.14em] text-olive">
+          {shirt.name}
+        </span>
+      </p>
+
+      <a href={button.href} class="btn btn-forest mt-8 px-7 py-3.5 text-sm">
+        {button.label}
+        <Icon name="arrow-up-right" class="arrow" />
+      </a>
+    </div>
+
+    <figure class="w-full md:w-[60%]">
+      <div
+        class="relative aspect-[4/3] overflow-hidden rounded-[2rem] bg-[#e9e9e7] shadow-[0_24px_60px_-28px_rgba(23,61,41,0.45)]"
+      >
+        <img
+          src={cld(image.src, 'f_auto,q_auto,w_900')}
+          srcset={[600, 900, 1200, 1448].map((w) => `${cld(image.src, `f_auto,q_auto,w_${w}`)} ${w}w`).join(', ')}
+          sizes="(min-width: 1152px) 690px, (min-width: 768px) 60vw, 100vw"
+          alt={image.alt}
+          width={image.width}
+          height={image.height}
+          loading="lazy"
+          decoding="async"
+          class="size-full object-cover"
+        />
+        <span class="chip absolute bottom-4 left-4">Frente</span>
+        <span class="chip absolute bottom-4 right-4">Espalda</span>
+      </div>
+    </figure>
+  </article>
+</section>
+
+<style>
+  .chip {
+    border-radius: 9999px;
+    padding: 0.4rem 0.85rem;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-forest);
+    background: rgba(255, 253, 244, 0.82);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow:
+      0 4px 14px rgba(23, 61, 41, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+</style>

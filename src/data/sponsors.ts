@@ -29,7 +29,12 @@ export const sponsors: Sponsor[] = [
     url: 'https://www.facebook.com/profile.php?id=61583462351543',
     fx: 'r_max',
   },
-  { name: 'ADI Pueblo Viejo', logo: `${CLD}/v1797354777/IMG-20261215-WA0005.jpg_xhhlqh.jpg`, fx: 'e_make_transparent:12' },
+  {
+    name: 'ADI Pueblo Viejo',
+    logo: `${CLD}/v1797354777/IMG-20261215-WA0005.jpg_xhhlqh.jpg`,
+    url: 'https://www.facebook.com/profile.php?id=100095351805139',
+    fx: 'e_make_transparent:12',
+  },
   { name: 'C.R.I. Pueblo Viejo', logo: `${CLD}/v1797354777/IMG-20261215-WA0006.jpg_fnsyeb.jpg`, fx: 'e_make_transparent:12' },
   { name: 'Jardinería Eclipse', logo: `${CLD}/v1797354777/IMG-20261215-WA0007.jpg_paoipz.jpg`, fx: 'r_max' },
   {

@@ -286,8 +286,27 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
         video.load()
       }
 
-      const show = (i: number) => {
+      const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      /** Quita el desplazamiento del arrastre (swipe). */
+      const resetDrag = () => {
+        img.style.transform = ''
+        img.style.opacity = ''
+      }
+      /** Entrada de la foto nueva desde el lado hacia el que se navega (dir 1 = siguiente). */
+      const slideIn = (dir: number) => {
+        if (!dir || reduceMotion()) return
+        img.animate(
+          [
+            { transform: `translateX(${dir * 56}px)`, opacity: 0.25 },
+            { transform: 'none', opacity: 1 },
+          ],
+          { duration: 320, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
+        )
+      }
+
+      const show = (i: number, dir = 0) => {
         idx = (i + list.length) % list.length
+        resetDrag()
         const b = list[idx]
         const type = b.dataset.type
         stopVideo()
@@ -313,6 +332,7 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
               img.src = url
               img.classList.remove('hidden', 'is-loading')
               spinner.classList.add('hidden')
+              slideIn(dir)
             }
             pre.onerror = () => {
               if (my !== token) return
@@ -346,10 +366,40 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
         }
       }
 
+      /* Botón "atrás" (Android, gesto de iOS, navegador): cierra la foto en vez de salir de la galería.
+         Se agrega una entrada al historial al abrir. El listener va en captura para correr antes que
+         el ClientRouter de Astro y frenar el evento: si no, Astro recargaría la página. */
+      const histKey = `pv-lb-${root.dataset.gallery}`
+      let ownEntry = false
+      let swallowNext = false
+      window.addEventListener(
+        'popstate',
+        (e) => {
+          if (swallowNext) {
+            swallowNext = false
+            e.stopImmediatePropagation()
+          } else if (ownEntry) {
+            ownEntry = false
+            e.stopImmediatePropagation()
+            if (dlg.open) dlg.close()
+          } else if ((e.state as Record<string, unknown> | null)?.[histKey]) {
+            // "adelante" hacia una foto ya cerrada: volver sin reabrir
+            e.stopImmediatePropagation()
+            swallowNext = true
+            history.back()
+          }
+        },
+        { capture: true, signal },
+      )
+
       const open = (b: HTMLButtonElement) => {
         list = visible()
         opener = b
         show(list.indexOf(b))
+        if (!ownEntry) {
+          history.pushState({ ...(history.state ?? {}), [histKey]: true }, '')
+          ownEntry = true
+        }
         window.getSelection()?.removeAllRanges()
         document.documentElement.style.overflow = 'hidden'
         document.documentElement.style.overscrollBehaviorX = 'none'
@@ -366,8 +416,8 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
         },
         { signal },
       )
-      prev.addEventListener('click', () => show(idx - 1), { signal })
-      next.addEventListener('click', () => show(idx + 1), { signal })
+      prev.addEventListener('click', () => show(idx - 1, -1), { signal })
+      next.addEventListener('click', () => show(idx + 1, 1), { signal })
       dlg.querySelector('[data-lb-close]')!.addEventListener('click', () => dlg.close(), { signal })
       dlg.addEventListener(
         'click',
@@ -379,8 +429,8 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
       dlg.addEventListener(
         'keydown',
         (e) => {
-          if (e.key === 'ArrowLeft') show(idx - 1)
-          if (e.key === 'ArrowRight') show(idx + 1)
+          if (e.key === 'ArrowLeft') show(idx - 1, -1)
+          if (e.key === 'ArrowRight') show(idx + 1, 1)
         },
         { signal },
       )
@@ -391,6 +441,13 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
           token++
           if (pending) pending.src = ''
           pending = null
+          resetDrag()
+          // cerrado con X, Esc o tocando fuera: quitar la entrada del historial que agregamos
+          if (ownEntry) {
+            ownEntry = false
+            swallowNext = true
+            history.back()
+          }
           img.removeAttribute('src')
           img.classList.add('hidden')
           spinner.classList.add('hidden')
@@ -401,19 +458,69 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
         },
         { signal },
       )
-      // swipe horizontal
+      // swipe horizontal: la foto sigue al dedo; al soltar pasa de foto o vuelve a su lugar
       let x0: number | null = null
-      dlg.addEventListener('touchstart', (e) => (x0 = e.touches.length === 1 ? e.touches[0].clientX : null), { passive: true, signal })
+      let y0 = 0
+      let t0 = 0
+      let dx = 0
+      let dragging = false
+      const zoomed = () => (window.visualViewport?.scale ?? 1) > 1.01
       dlg.addEventListener(
-        'touchend',
+        'touchstart',
         (e) => {
-          if (x0 === null) return
-          const dx = e.changedTouches[0].clientX - x0
-          if (Math.abs(dx) > 50) show(idx + (dx < 0 ? 1 : -1))
-          x0 = null
+          if (e.touches.length !== 1 || zoomed()) {
+            x0 = null
+            return
+          }
+          x0 = e.touches[0].clientX
+          y0 = e.touches[0].clientY
+          t0 = e.timeStamp
+          dx = 0
+          dragging = false
         },
         { passive: true, signal },
       )
+      dlg.addEventListener(
+        'touchmove',
+        (e) => {
+          if (x0 === null || e.touches.length !== 1) return
+          dx = e.touches[0].clientX - x0
+          const dy = e.touches[0].clientY - y0
+          if (!dragging) {
+            if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) dragging = true
+            else if (Math.abs(dy) > 12) {
+              x0 = null // gesto vertical: no es swipe
+              return
+            }
+          }
+          if (dragging && !reduceMotion() && !img.classList.contains('hidden')) {
+            img.style.transform = `translateX(${dx}px)`
+            img.style.opacity = String(1 - Math.min(0.45, Math.abs(dx) / 700))
+          }
+        },
+        { passive: true, signal },
+      )
+      const endSwipe = (e: TouchEvent) => {
+        if (x0 === null) return
+        x0 = null
+        // umbral por distancia o por velocidad (un toque rápido corto también cuenta)
+        const fast = Math.abs(dx) > 25 && Math.abs(dx) / Math.max(1, e.timeStamp - t0) > 0.45
+        if (dragging && list.length > 1 && (Math.abs(dx) > 60 || fast)) {
+          const dir = dx < 0 ? 1 : -1
+          show(idx + dir, dir)
+        } else if (img.style.transform) {
+          const from = img.style.transform
+          resetDrag()
+          if (!reduceMotion())
+            img.animate([{ transform: from }, { transform: 'none' }], {
+              duration: 280,
+              easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+            })
+        }
+        dragging = false
+      }
+      dlg.addEventListener('touchend', endSwipe, { passive: true, signal })
+      dlg.addEventListener('touchcancel', endSwipe, { passive: true, signal })
     })
   }
   document.addEventListener('astro:page-load', initGalleries)

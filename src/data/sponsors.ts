@@ -47,10 +47,7 @@ export const sponsors: Sponsor[] = [
   },
 ]
 
-export const allies: Ally[] = [
-  { handle: 'run_506', instagram: 'https://www.instagram.com/run_506/' },
-  { handle: 'guan.arunners', instagram: 'https://www.instagram.com/guan.arunners/' },
-  { handle: 'runningplanet.cr', instagram: 'https://www.instagram.com/runningplanet.cr/' },
-  { handle: 'warnerrojasch', instagram: 'https://www.instagram.com/warnerrojasch/' },
-  { handle: 'bluezonemoverunclub', instagram: 'https://www.instagram.com/bluezonemoverunclub/' },
-]
+// Vacío por ahora: se llenará con los clubes/corredores confirmados.
+// Con la lista vacía, el bloque "Corren con nosotros" no se muestra.
+// Formato: { handle: 'run_506', instagram: 'https://www.instagram.com/run_506/' },
+export const allies: Ally[] = []

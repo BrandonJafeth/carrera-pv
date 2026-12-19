@@ -25,16 +25,17 @@ Todo el contenido factual vive en `src/data/`; las páginas no repiten datos.
 - `route/pois.ts`: puntos de interés del mapa (salida, hidratación, desayuno…).
 - `site-url.mjs`: dominio público (canonical, sitemap, Open Graph). `public/robots.txt` también lo menciona.
 
-## Activar la ruta real
+## La ruta
 
-Hoy el sitio publica un **trazado provisional** (`route.provisional: true`): el tramo de ~1,6 km que el organizador marcó en Google Maps (salida → llegada a pie, trazado con OpenStreetMap; alturas de Open-Meteo). El mapa muestra el aviso «Trazado provisional» y el chip «Tramo trazado». Con `route.ready: false`, `/ruta` vuelve al aviso «ruta por confirmar» y MapLibre no se descarga. **No publiques la ruta de ejemplo (`_ejemplo.gpx`).**
+El sitio publica el recorrido completo de 7 km, grabado con un reloj Garmin el 19 de diciembre de 2026. Con `route.ready: false`, `/ruta` vuelve al aviso «ruta por confirmar» y MapLibre no se descarga. **No publiques la ruta de ejemplo (`_ejemplo.gpx`).**
 
-Cuando llegue el recorrido oficial:
+Para cambiar el recorrido:
 
-1. Copia el GPX oficial a `src/data/route/ruta-pueblo-viejo.gpx` (se procesa en build) **y** a `public/ruta-pueblo-viejo.gpx` (botón de descarga).
-2. En `site.ts`: `route.provisional: false`, `route.terrain`, y `event.start` con las coordenadas de salida.
-3. Llena `route/pois.ts`.
-4. `npm run build` y revisa `/ruta` en móvil y escritorio.
+1. Limpia el GPX: los archivos de Garmin o Strava traen la frecuencia cardíaca y las horas de quien lo grabó, y el archivo se puede descargar desde el sitio. Deja solo `lat`, `lon` y `ele`, con un punto cada 5 m aproximadamente (el temblor del GPS en las paradas infla la distancia y el desnivel).
+2. Copia el resultado a `src/data/route/ruta-pueblo-viejo.gpx` (se procesa en build) **y** a `public/ruta-pueblo-viejo.gpx` (botón de descarga).
+3. En `site.ts`: `event.start` con las coordenadas de salida y `route.terrain`. Si el trazado no es definitivo, `route.provisional: true` muestra un aviso.
+4. Llena `route/pois.ts`.
+5. `npm run build` y revisa `/ruta` en móvil y escritorio.
 
 Distancia, desnivel, alturas, perfil de elevación y marcas de km salen del GPX automáticamente.
 
@@ -57,7 +58,7 @@ Sin cobros en línea ni formulario propio: la inscripción usa el Google Form (s
 
 ## Pendientes del organizador
 
-- GPX oficial de 7 km (hoy hay un tramo provisional), punto exacto de salida, puntos de hidratación y desayuno.
+- Tipo de terreno (`route.terrain`); ubicación de los puntos de hidratación y desayuno (no vienen en el GPX).
 - QR de SINPE (`Payment.astro`), probar que escanee.
 - Miniatura del reel (`site.reel.thumbnail`).
 - Logos y nombres de patrocinadores.

@@ -32,8 +32,8 @@ A local, community-run Guanacaste event: rural roads of Pueblo Viejo, run or wal
 ## Capabilities and Constraints
 
 - Editable data without CMS: `src/data/site.ts`, `gallery.ts`, `sponsors.ts`, `route/pois.ts`, `route/*.gpx`.
-- Route map ships disabled (`route.ready = false`) until the real GPX exists; no fake route in production.
-- Undecided / pending (TODO): real GPX, exact start point, assistance/breakfast stops, SINPE QR, previous-edition gallery photos, sponsor logos and names, rules validation, extra FAQ, organizer committee name, event end time.
+- Route map shows the real 7 km GPX (personal data stripped); no fake route in production.
+- Undecided / pending (TODO): terrain type, assistance/breakfast stops, SINPE QR, previous-edition gallery photos, sponsor logos and names, rules validation, extra FAQ, organizer committee name, event end time.
 - Out of scope: registration lookup (needs backend), race results.
 
 ## Brand Commitments

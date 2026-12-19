@@ -31,7 +31,7 @@ const chips =
         { label: 'Desnivel +', value: `${data.stats.gain} m` },
         { label: 'Altura máx.', value: `${data.stats.maxEle} m` },
         { label: 'Altura mín.', value: `${data.stats.minEle} m` },
-        { label: 'Terreno', value: site.route.terrain },
+        ...(site.route.terrain ? [{ label: 'Terreno', value: site.route.terrain }] : []),
         { label: 'Nivel', value: site.route.level },
       ]
     : [
@@ -513,7 +513,7 @@ const clientData = {
     const poiList = data.pois.length
       ? data.pois
       : [
-          { id: '_start', type: 'salida', name: 'Salida', km: 0, lngLat: data.start, description: '', typeLabel: 'Salida', icon: { icon: 'flag', cls: 'bg-forest text-cream' } },
+          { id: '_start', type: 'salida', name: isLoop ? 'Salida y llegada' : 'Salida', km: 0, lngLat: data.start, description: '', typeLabel: 'Salida', icon: { icon: 'flag', cls: 'bg-forest text-cream' } },
           ...(isLoop
             ? []
             : [{ id: '_end', type: 'meta', name: 'Llegada', km: data.totalKm, lngLat: data.end, description: '', typeLabel: 'Llegada', icon: { icon: 'flag', cls: 'bg-accent text-cream' } }]),

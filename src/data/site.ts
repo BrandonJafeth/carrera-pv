@@ -80,8 +80,8 @@ export const site = {
     place: 'Pueblo Viejo, Nicoya',
     region: 'Guanacaste',
     country: 'CR',
-    // Salida provisional (Google Maps del organizador). TODO: confirmar punto exacto.
-    start: { lat: 10.1256042, lng: -85.328338, label: 'Salida (provisional)' } as null | {
+    // Primer punto del GPX del recorrido (circuito: la llegada queda a unos 60 m).
+    start: { lat: 10.118048, lng: -85.342182, label: 'Salida' } as null | {
       lat: number
       lng: number
       label: string
@@ -152,18 +152,19 @@ export const site = {
 
   route: {
     /**
-     * Activar cuando exista el GPX real en src/data/route/ (ver README).
+     * Muestra el mapa; requiere el GPX en src/data/route/ (ver README).
      * Para probar el mapa con la ruta sintética: `ROUTE_DEMO=1 npm run dev` (nunca en producción).
      */
     ready: true,
     gpx: ROUTE_DEMO ? '_ejemplo.gpx' : 'ruta-pueblo-viejo.gpx',
     demo: ROUTE_DEMO,
     /**
-     * Trazado provisional: tramo de referencia del organizador (Google Maps, a pie, ~1,6 km),
-     * no el recorrido oficial de 7 km. Poner en false cuando llegue el GPX oficial.
+     * true = muestra el aviso «Trazado provisional» en el mapa.
+     * En false desde el 19-12-2026: el GPX es el recorrido completo de 7 km.
      */
-    provisional: !ROUTE_DEMO,
-    terrain: 'Por confirmar', // TODO: ej. "calle lastreada y asfalto"
+    provisional: false as boolean,
+    /** Vacío = no se muestra el dato. TODO: ej. "calle lastreada y asfalto". */
+    terrain: '',
     level: 'Apto para todo nivel',
   },
 

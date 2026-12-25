@@ -8,6 +8,8 @@ type Plan = {
   price: string
   desc: string
   features: string[]
+  /** Lo que ya no se incluye (se muestra con una X al final de la lista). */
+  unavailable?: string[]
   button: { label: string; href: string }
   featured?: string
 }
@@ -84,6 +86,19 @@ const splitPrice = (p: string) => {
                     ]}
                   >
                     <Icon name="check" class="size-3" strokeWidth={3} />
+                  </span>
+                  {f}
+                </li>
+              ))}
+              {p.unavailable?.map((f) => (
+                <li class:list={['flex items-start gap-3 text-[0.95rem]', p.featured ? 'text-cream/80' : 'text-foreground/75']}>
+                  <span
+                    class:list={[
+                      'mt-0.5 grid size-5 shrink-0 place-items-center rounded-full',
+                      p.featured ? 'bg-cream/15 text-cream' : 'bg-foreground/10 text-foreground/75',
+                    ]}
+                  >
+                    <Icon name="x" class="size-3" strokeWidth={3} />
                   </span>
                   {f}
                 </li>

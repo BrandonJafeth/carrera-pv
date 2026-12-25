@@ -105,6 +105,9 @@ export const site = {
   /** El evento no tiene fines de lucro: lo recaudado vuelve a la comunidad. */
   community: 'Sin fines de lucro: lo recaudado se invierte en mejoras para la comunidad de Pueblo Viejo.',
 
+  /** Medallas agotadas para nuevas inscripciones. Si vuelve a haber, poner en false. */
+  medalsSoldOut: true as boolean,
+
   prices: {
     basic: { name: 'Paquete básico', amount: 10000, label: formatCRC(10000) },
     shirt: { name: 'Paquete con camiseta', amount: 15000, label: formatCRC(15000) },

@@ -1,5 +1,5 @@
 /**
- * Galería — fotos y videos en Cloudinary (2025: © Obregon Photo).
+ * Galería — fotos y videos en Cloudinary (2025: © Obregon Photo · 2026: © Scarleth Arce).
  * Agregar un objeto por archivo. `src` = URL de Cloudinary SIN transformaciones;
  * el componente agrega f_auto,q_auto,w_… según el tamaño de pantalla.
  * width/height = tamaño real del original (define la proporción en la grilla, sin recortes).
@@ -109,6 +109,11 @@ const tagEditions: TagEdition[] = [
       ['IMG_6439_a3im4u', 'Corredora de camiseta roja llega corriendo por el camino de tierra'],
       ['57652CB6-38D9-4C19-9E77-018A7C939D63_sajg8g', 'Corredores sonrientes comparten el desayuno en una mesa después de la carrera'],
     ],
+  },
+  {
+    edition: '2026',
+    tag: 'galeria-2026',
+    fallbackAlt: 'Recorrido de la edición 2026 en Pueblo Viejo · © Scarleth Arce',
   },
 ]
 

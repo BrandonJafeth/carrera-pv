@@ -3,15 +3,22 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 import PageHero from '../components/sections/PageHero.astro'
 import Gallery from '../components/sections/Gallery.astro'
 import CtaBanner from '../components/sections/CtaBanner.astro'
+import { gallery } from '../data/gallery'
+
+const has2026 = gallery.some((g) => g.edition === '2026')
 ---
 
 <BaseLayout
-  title="Galería de fotos 2019 y 2025"
-  description="Fotos de la Carrera y Caminata Pueblo Viejo en Nicoya, Guanacaste: salida, recorrido, llegada y medallas de las ediciones 2019 y 2025."
+  title={has2026 ? 'Galería de fotos 2019, 2025 y 2026' : 'Galería de fotos 2019 y 2025'}
+  description="Fotos de la Carrera y Caminata Pueblo Viejo en Nicoya, Guanacaste: salida, recorrido, llegada y medallas de las ediciones anteriores."
 >
   <PageHero
     heading="MOMENTOS EN LA RUTA"
-    subtext="Revive la salida, el recorrido y la llegada de 2025, y los caminos de 2019. Las fotos de este año llegan después del 27 de diciembre."
+    subtext={
+      has2026
+        ? 'Revive la ruta de este año, la salida y la llegada de 2025, y los caminos de 2019.'
+        : 'Revive la salida, el recorrido y la llegada de 2025, y los caminos de 2019. Las fotos de este año llegan después del 27 de diciembre.'
+    }
   />
   <section class="bg-background px-3 py-14 sm:px-6 md:py-20" aria-label="Fotos por edición">
     <div class="mx-auto max-w-7xl">

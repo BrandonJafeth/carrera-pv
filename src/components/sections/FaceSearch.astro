@@ -48,6 +48,11 @@ const { target } = Astro.props
     engine ??= (async () => {
       const [api, res] = await Promise.all([import('@vladmandic/face-api'), fetch('/rostros.json')])
       if (!res.ok) throw new Error(`rostros.json: HTTP ${res.status}`)
+      // Sin WebGL (aceleración apagada o GPU bloqueada) la librería pasa a WASM: hay que decirle dónde está.
+      // Los .wasm de public/modelos/wasm son los de @tensorflow/tfjs-backend-wasm, misma versión que trae face-api.
+      const tf = api.tf as unknown as { setWasmPaths(path: string): void; ready(): Promise<void> }
+      tf.setWasmPaths(`${MODELS.replace('rostros', 'wasm')}/`)
+      await tf.ready()
       await Promise.all([
         api.nets.tinyFaceDetector.loadFromUri(MODELS),
         api.nets.faceLandmark68Net.loadFromUri(MODELS),
@@ -134,7 +139,7 @@ const { target } = Astro.props
           filter(found.map((m) => m.src))
         } catch (err) {
           console.error(err)
-          say('No se pudo hacer la búsqueda. Revisa tu conexión e inténtalo de nuevo.')
+          say('No se pudo hacer la búsqueda en este navegador. Inténtalo de nuevo o busca tus fotos en la galería.')
         } finally {
           input.disabled = false
           root.removeAttribute('aria-busy')

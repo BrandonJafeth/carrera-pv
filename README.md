@@ -34,6 +34,7 @@ En `/galeria` cada persona puede buscar sus fotos: la selfie se compara en su te
 - Solo se reconocen caras de al menos 90 px en el original: las fotos del recorrido con corredores lejos no salen en la búsqueda.
 - `rostros.json` es público y contiene rasgos faciales de quienes aparecen en las fotos. Si alguien pide salir, borra sus entradas.
 - Modelos en `public/modelos/rostros/` (unos 7 MB, se descargan solo al usar el botón).
+- `public/modelos/wasm/` es para navegadores sin WebGL. Si actualizas `@vladmandic/face-api`, copia de nuevo los `.wasm` de `@tensorflow/tfjs-backend-wasm` (misma versión de TensorFlow.js).
 
 ## La ruta
 

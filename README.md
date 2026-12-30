@@ -36,6 +36,11 @@ En `/galeria` cada persona puede buscar sus fotos: la selfie se compara en su te
 - Modelos en `public/modelos/rostros/` (unos 7 MB, se descargan solo al usar el botón).
 - `public/modelos/wasm/` es para navegadores sin WebGL. Si actualizas `@vladmandic/face-api`, copia de nuevo los `.wasm` de `@tensorflow/tfjs-backend-wasm` (misma versión de TensorFlow.js).
 
+## Compartir y SEO
+
+- Cada foto tiene su página (`/foto/<edición>-<código>/`): es el enlace que se comparte y muestra esa foto en WhatsApp y redes. Van con `noindex`.
+- El sitemap declara todas las fotos en `/galeria/` para Google Imágenes. Se regenera solo en cada build.
+
 ## La ruta
 
 El sitio publica el recorrido completo de 7 km, grabado con un reloj Garmin el 19 de diciembre de 2026. Con `route.ready: false`, `/ruta` vuelve al aviso «ruta por confirmar» y MapLibre no se descarga. **No publiques la ruta de ejemplo (`_ejemplo.gpx`).**

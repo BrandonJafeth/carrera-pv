@@ -1,0 +1,60 @@
+---
+/**
+ * Una página por foto: es el enlace que se comparte, para que WhatsApp y redes muestren ESA foto.
+ * Van con noindex (casi no tienen texto); las imágenes se indexan desde /galeria/ con el sitemap.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import Icon from '../../components/ui/Icon.astro'
+import ShareButton from '../../components/ui/ShareButton.astro'
+import { gallery, photoId, photoPath, type GalleryItem } from '../../data/gallery'
+import { cld, site } from '../../data/site'
+
+export function getStaticPaths() {
+  const seen = new Set<string>()
+  return gallery
+    .filter((g) => g.type === 'image')
+    .map((photo) => {
+      const slug = photoId(photo)
+      if (seen.has(slug)) throw new Error(`Dos fotos comparten la dirección /foto/${slug}/`)
+      seen.add(slug)
+      return { params: { slug }, props: { photo } }
+    })
+}
+
+const { photo } = Astro.props as { photo: GalleryItem }
+const title = `Foto de la carrera ${photo.edition}`
+const img = (w: number) => cld(photo.src, `f_auto,q_auto,c_limit,w_${w}`)
+const download = photo.src.replace('/image/upload/', `/image/upload/fl_attachment:pueblo-viejo-${photoId(photo)}/`)
+---
+
+<BaseLayout
+  title={title}
+  description={`${photo.alt}. ${site.name}, Nicoya, Guanacaste.`}
+  ogImage={cld(photo.src, 'c_fill,g_auto,w_1200,h_630,f_jpg,q_auto')}
+  ogImageAlt={photo.alt}
+  noIndex
+>
+  <section class="section-dark px-4 pb-14 pt-28 text-center sm:px-6 md:pt-36">
+    <h1 class="font-heading text-3xl font-bold uppercase text-cream md:text-5xl">{title}</h1>
+    <img
+      src={img(960)}
+      srcset={[640, 960, 1600].map((w) => `${img(w)} ${w}w`).join(', ')}
+      sizes="(min-width: 1024px) 56rem, 100vw"
+      alt={photo.alt}
+      width={photo.width}
+      height={photo.height}
+      class="mx-auto mt-6 h-auto max-h-[72svh] w-auto max-w-full rounded-2xl"
+    />
+    <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+      <ShareButton path={photoPath(photo)} title={title} label="Compartir foto" class="btn btn-gold px-6 py-3 text-sm" />
+      <a href={download} download class="btn glass-dark-strong px-6 py-3 text-sm text-cream">
+        <Icon name="download" class="size-4.5" /> Descargar
+      </a>
+    </div>
+    <p class="mt-4 text-sm text-cream/80">
+      <a href="/galeria/" class="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-accent">
+        Ver toda la galería y buscar tus fotos
+      </a>
+    </p>
+  </section>
+</BaseLayout>

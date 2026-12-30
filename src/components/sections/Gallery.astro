@@ -1,6 +1,6 @@
 ---
 import 'photoswipe/style.css'
-import { gallery, editions, type GalleryItem } from '../../data/gallery'
+import { gallery, editions, photoPath, type GalleryItem } from '../../data/gallery'
 import { cld, site } from '../../data/site'
 import Icon from '../ui/Icon.astro'
 
@@ -108,6 +108,7 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
             type="button"
             class="group absolute inset-0 block overflow-hidden rounded-2xl bg-card"
             data-lb-item
+            data-page={photoPath(it)}
             data-type={it.type}
             data-src={it.src}
             data-poster={it.poster ?? ''}
@@ -141,6 +142,11 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
   </div>
 
   {/* Botón de descarga que se inserta en la barra del visor (PhotoSwipe) */}
+  <template data-lb-share-tpl>
+    <button type="button" class="lb-share" data-share aria-label="Compartir esta foto">
+      <Icon name="share-2" class="size-5" />
+    </button>
+  </template>
   <template data-lb-tpl>
     <a class="lb-dl" data-lb-download href="#" download>
       <Icon name="download" class="size-5" />
@@ -167,6 +173,7 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
       const { signal } = ac
 
       const tpl = root.querySelector<HTMLTemplateElement>('[data-lb-tpl]')!
+      const shareTpl = root.querySelector<HTMLTemplateElement>('[data-lb-share-tpl]')!
       /** Archivo original tal como se subió (sin recomprimir), forzado como descarga con nombre legible. */
       const downloadUrl = (b: HTMLElement, n: number) => {
         const ed = b.closest<HTMLElement>('[data-edition]')?.dataset.edition ?? ''
@@ -346,6 +353,19 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
 
         viewer.on('uiRegister', () => {
           viewer.ui?.registerElement({
+            name: 'pv-share',
+            order: 7,
+            onInit: (el) => {
+              el.append(shareTpl.content.cloneNode(true))
+              const btn = el.querySelector<HTMLElement>('[data-share]')!
+              viewer.on('change', () => {
+                const cur = list[viewer.currIndex]
+                btn.dataset.share = cur.dataset.page
+                btn.dataset.shareTitle = cur.dataset.alt
+              })
+            },
+          })
+          viewer.ui?.registerElement({
             name: 'pv-download',
             order: 8,
             onInit: (el) => {
@@ -399,6 +419,15 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
         window.getSelection()?.removeAllRanges()
         document.documentElement.style.overflow = 'hidden'
         viewer.init()
+        // Sin esto el navegador toma el deslizado como inercia propia y se traga el siguiente toque (X, flechas,
+        // compartir). El visor usa eventos pointer, así que no le afecta. Los videos conservan su barra.
+        viewer.element?.addEventListener(
+          'touchmove',
+          (e) => {
+            if (!(e.target instanceof HTMLVideoElement)) e.preventDefault()
+          },
+          { passive: false },
+        )
       }
       signal.addEventListener('abort', () => pswp?.destroy())
 
@@ -688,13 +717,29 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
   }
   .pv-viewer .pswp__counter {
     height: auto;
-    margin-top: 1.1rem;
+    align-self: center;
+    margin-top: 0;
     margin-left: 1.25rem;
+    margin-right: auto;
     font-family: var(--font-heading);
     font-size: 1.1rem;
     letter-spacing: 0.05em;
     text-shadow: none;
     color: var(--color-cream);
+  }
+  .pv-viewer .pswp__pv-share {
+    align-self: center;
+    margin-right: 0.25rem;
+  }
+  .pv-viewer .lb-share {
+    display: grid;
+    place-items: center;
+    width: 2.9rem;
+    height: 2.9rem;
+    border-radius: 9999px;
+    background: hsl(48 54% 94% / 0.14);
+    color: var(--color-cream);
+    cursor: pointer;
   }
   .pv-viewer .pswp__pv-download {
     align-self: center;
@@ -755,8 +800,46 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
     height: 100%;
     padding: 4rem 0.5rem 7.5rem;
   }
+  /* La barra de arriba no se parte ni se corta: nada se encoge y los textos van en una línea */
+  .pv-viewer .pswp__top-bar > * {
+    flex-shrink: 0;
+  }
+  .pv-viewer .pswp__counter,
+  .pv-viewer .lb-dl-text > span {
+    white-space: nowrap;
+  }
+  /* El indicador de carga va centrado bajo la barra: dentro de la fila le quitaba sitio a los botones */
+  .pv-viewer .pswp__preloader {
+    position: absolute;
+    top: 3.75rem;
+    left: calc(50% - 25px);
+    margin: 0;
+  }
+  /* Pantallas muy angostas: descargar queda como ícono (conserva su nombre accesible) */
+  @media (max-width: 359px) {
+    .pv-viewer .pswp__counter {
+      margin-left: 0.75rem;
+    }
+    .pv-viewer .lb-dl {
+      width: 2.9rem;
+      justify-content: center;
+      padding: 0;
+    }
+    .pv-viewer .lb-dl-text {
+      display: none;
+    }
+  }
   /* Celular: flechas abajo, al alcance del pulgar y sin tapar la foto */
   @media (max-width: 767px) {
+    /* dos líneas como máximo, para que la leyenda no se monte sobre las flechas */
+    .pv-viewer .pswp__pv-caption {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+      padding-block: 0;
+      margin-bottom: 1rem;
+    }
     .pv-viewer .pswp__button--arrow,
     .pv-viewer.pswp--touch .pswp__button--arrow {
       visibility: visible;

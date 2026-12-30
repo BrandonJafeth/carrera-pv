@@ -330,3 +330,26 @@
     height: 44px;
   }
 }
+
+/* Aviso al copiar el enlace (botones de compartir sin menú nativo) */
+[data-share] {
+  position: relative;
+}
+[data-share][data-copied]::after {
+  content: '¡Enlace copiado!';
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  white-space: nowrap;
+  padding: 0.35rem 0.7rem;
+  border-radius: 9999px;
+  background: var(--color-forest);
+  color: var(--color-cream);
+  box-shadow: 0 4px 14px hsl(148 45% 8% / 0.35);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}

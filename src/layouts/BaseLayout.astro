@@ -11,11 +11,12 @@ interface Props {
   fullTitle?: string
   description?: string
   ogImage?: string
+  ogImageAlt?: string
   noIndex?: boolean
   jsonLd?: Record<string, unknown> | Record<string, unknown>[]
 }
 
-const { title, description = site.description, ogImage = site.ogImage, noIndex = false, jsonLd } = Astro.props
+const { title, description = site.description, ogImage = site.ogImage, ogImageAlt = site.heroImage.alt, noIndex = false, jsonLd } = Astro.props
 const fullTitle = Astro.props.fullTitle ?? `${title} | ${site.name}`
 
 // Datos estructurados globales: nombre del sitio en Google y entidad del evento.
@@ -75,7 +76,7 @@ const appleIcon = cld(site.logo, 'c_pad,b_rgb:F8F5E7,w_180,h_180,f_png')
     <meta property="og:image" content={og} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={site.heroImage.alt} />
+    <meta property="og:image:alt" content={ogImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
@@ -122,6 +123,13 @@ const appleIcon = cld(site.logo, 'c_pad,b_rgb:F8F5E7,w_180,h_180,f_png')
     <Footer />
 
     <script>
+      import { share } from '../lib/share'
+      // un solo escucha para todos los botones de compartir, también los del visor de fotos
+      document.addEventListener('click', (e) => {
+        const el = (e.target as Element).closest<HTMLElement>('[data-share]')
+        if (el) void share(el)
+      })
+
       // Reveal al hacer scroll (re-ejecutado en cada navegación con ClientRouter)
       let io: IntersectionObserver | undefined
       function initReveal() {

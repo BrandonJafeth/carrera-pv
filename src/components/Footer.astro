@@ -3,6 +3,7 @@ import { site, cld } from '../data/site'
 import { sponsors } from '../data/sponsors'
 import Icon from './ui/Icon.astro'
 import Laurel from './ui/Laurel.astro'
+import ShareButton from './ui/ShareButton.astro'
 
 const year = new Date().getFullYear()
 const devLogo =
@@ -42,6 +43,12 @@ const devLogo =
           <Icon name="instagram" class="size-4.5" />
           {site.social.instagram.handle}
         </a>
+        <ShareButton
+          path="/"
+          title={site.name}
+          label="Compartir"
+          class="glass-dark ml-2 mt-5 inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-full px-4 text-sm font-semibold text-cream transition-colors hover:text-accent md:mt-6"
+        />
       </div>
 
       <nav aria-label="Pie de página">

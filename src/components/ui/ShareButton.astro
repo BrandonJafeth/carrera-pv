@@ -1,0 +1,17 @@
+---
+import Icon from './Icon.astro'
+
+interface Props {
+  /** Ruta del sitio que se comparte, p. ej. "/galeria/". */
+  path: string
+  title: string
+  label: string
+  class?: string
+}
+const { path, title, label, class: cls = '' } = Astro.props
+---
+
+<button type="button" class={cls} data-share={path} data-share-title={title}>
+  <Icon name="share-2" class="size-4.5" />
+  {label}
+</button>

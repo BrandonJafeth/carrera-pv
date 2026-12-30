@@ -19,6 +19,11 @@ export type GalleryItem = {
   home?: boolean
 }
 
+/** Código corto y estable de la foto: edición + el sufijo que Cloudinary le pone al archivo. */
+export const photoId = (it: GalleryItem) => `${it.edition}-${it.src.replace(/\.\w+$/, '').split('_').pop()!.toLowerCase()}`
+/** Página propia de la foto (la que se comparte). */
+export const photoPath = (it: GalleryItem) => `/foto/${photoId(it)}/`
+
 /** En orden cronológico: así se dibujan las pestañas (de la edición pasada a la que viene). */
 export const editions: { id: GalleryItem['edition']; note: string }[] = [
   { id: '2019', note: 'Archivo' },

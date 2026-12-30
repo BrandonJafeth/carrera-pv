@@ -7,6 +7,7 @@
     "dev": "astro dev",
     "start": "astro dev",
     "check": "astro check",
+    "rostros": "node scripts/indexar-rostros.mjs",
     "build": "astro check && astro build",
     "preview": "astro preview",
     "astro": "astro"
@@ -14,6 +15,7 @@
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
     "@tailwindcss/vite": "^4.3.5",
+    "@vladmandic/face-api": "^1.7.15",
     "astro": "^7.5.1",
     "lucide-static": "^1.92.0",
     "maplibre-gl": "^6.22.0",
@@ -22,8 +24,11 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@tensorflow/tfjs": "^4.22.0",
+    "@tensorflow/tfjs-backend-wasm": "^4.22.0",
     "@tmcw/togeojson": "^7.1.4",
     "@xmldom/xmldom": "^0.9.12",
+    "jpeg-js": "^0.4.4",
     "typescript": "^5.9.3"
   }
 }

@@ -1,0 +1,192 @@
+---
+import Icon from '../ui/Icon.astro'
+
+interface Props {
+  /** `id` de la galería que se filtra. */
+  target: string
+}
+const { target } = Astro.props
+---
+
+<div class="face-search" data-face-search={target}>
+  <p class="face-text">
+    <strong>¿Buscas tus fotos?</strong>
+    Tómate una selfie de frente. Se compara en tu teléfono: la foto no se envía a ningún lado.
+  </p>
+  <label class="btn btn-gold face-btn px-6 py-3 text-sm">
+    <span>Buscar mis fotos</span>
+    <Icon name="arrow-up-right" class="arrow" />
+    <input type="file" accept="image/*" capture="user" class="sr-only" data-face-input />
+  </label>
+  <p class="face-status" role="status" data-face-status hidden></p>
+  <button type="button" class="face-clear" data-face-clear hidden>Ver todas las fotos</button>
+</div>
+
+<script>
+  import { findPhotos, type FaceIndex } from '../../lib/faces'
+
+  type FaceApi = typeof import('@vladmandic/face-api')
+  const MODELS = '/modelos/rostros'
+  let engine: Promise<{ api: FaceApi; index: FaceIndex }> | null = null
+
+  const detector = (api: FaceApi) => new api.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.4 })
+
+  /**
+   * Pasada en blanco: la primera vez que la GPU compila cada red tarda varios segundos y puede no devolver
+   * nada (se vio "no hay cara" con una foto válida). Que le toque a un cuadro vacío y no a la selfie.
+   */
+  async function warmUp(api: FaceApi) {
+    const blank = document.createElement('canvas')
+    blank.width = blank.height = 160
+    await api.detectAllFaces(blank, detector(api))
+    await api.nets.faceLandmark68Net.detectLandmarks(blank)
+    await api.nets.faceRecognitionNet.computeFaceDescriptor(blank)
+  }
+
+  /** Se descarga solo cuando alguien usa el botón (unos 7 MB la primera vez). */
+  function load() {
+    engine ??= (async () => {
+      const [api, res] = await Promise.all([import('@vladmandic/face-api'), fetch('/rostros.json')])
+      if (!res.ok) throw new Error(`rostros.json: HTTP ${res.status}`)
+      await Promise.all([
+        api.nets.tinyFaceDetector.loadFromUri(MODELS),
+        api.nets.faceLandmark68Net.loadFromUri(MODELS),
+        api.nets.faceRecognitionNet.loadFromUri(MODELS),
+      ])
+      await warmUp(api)
+      return { api, index: (await res.json()) as FaceIndex }
+    })().catch((err) => {
+      engine = null // permitir reintentar
+      throw err
+    })
+    return engine
+  }
+
+  /** La selfie reducida y derecha (respeta la rotación de la cámara). */
+  async function toCanvas(file: File) {
+    const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' })
+    const k = Math.min(1, 800 / Math.max(bmp.width, bmp.height))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.round(bmp.width * k)
+    canvas.height = Math.round(bmp.height * k)
+    canvas.getContext('2d')!.drawImage(bmp, 0, 0, canvas.width, canvas.height)
+    bmp.close()
+    return canvas
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-face-search]').forEach((root) => {
+      if (root.dataset.ready) return
+      root.dataset.ready = '1'
+      const gallery = document.querySelector<HTMLElement>(`[data-gallery="${root.dataset.faceSearch}"]`)
+      const input = root.querySelector<HTMLInputElement>('[data-face-input]')!
+      const status = root.querySelector<HTMLElement>('[data-face-status]')!
+      const clear = root.querySelector<HTMLButtonElement>('[data-face-clear]')!
+      const say = (text: string) => {
+        status.textContent = text
+        status.hidden = !text
+      }
+      const filter = (srcs: string[] | null) => gallery?.dispatchEvent(new CustomEvent('pv:solo', { detail: srcs }))
+      const reset = () => {
+        say('')
+        clear.hidden = true
+      }
+      clear.addEventListener('click', () => {
+        reset()
+        filter(null)
+      })
+      // al tocar un año la galería sale de los resultados
+      gallery?.addEventListener('pv:solo-fin', reset)
+
+      // ir preparando mientras la persona se toma la foto
+      input.addEventListener('click', () => void load().catch(() => {}))
+
+      input.addEventListener('change', async () => {
+        const file = input.files?.[0]
+        input.value = '' // permitir elegir la misma foto otra vez
+        if (!file) return
+        reset()
+        filter(null)
+        input.disabled = true
+        root.setAttribute('aria-busy', 'true')
+        try {
+          say('Preparando la búsqueda… la primera vez tarda un poco.')
+          const { api, index } = await load()
+          say('Buscando tu cara…')
+          const faces = await api
+            .detectAllFaces(await toCanvas(file), detector(api))
+            .withFaceLandmarks()
+            .withFaceDescriptors()
+          // si sale más gente en la selfie, la cara más grande es la de quien la toma
+          const me = faces.sort((a, b) => b.detection.box.area - a.detection.box.area)[0]
+          if (!me) {
+            say('No vimos tu cara. Tómate la foto de frente, con buena luz y sin lentes oscuros.')
+            return
+          }
+          const found = findPhotos(index, me.descriptor)
+          clear.hidden = !found.length
+          if (!found.length) {
+            say('No encontramos tus fotos. Búscalas tú en la galería.')
+            return
+          }
+          const count = found.length === 1 ? 'Encontramos 1 foto.' : `Encontramos ${found.length} fotos.`
+          say(`${count} Donde sales de lejos no te podemos reconocer: revisa también la galería.`)
+          filter(found.map((m) => m.src))
+        } catch (err) {
+          console.error(err)
+          say('No se pudo hacer la búsqueda. Revisa tu conexión e inténtalo de nuevo.')
+        } finally {
+          input.disabled = false
+          root.removeAttribute('aria-busy')
+        }
+      })
+    })
+  })
+</script>
+
+<style>
+  .face-search {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.85rem;
+    margin: 0 auto 2.5rem;
+    max-width: 34rem;
+    text-align: center;
+  }
+  .face-text {
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: hsl(150 45% 16% / 0.8);
+  }
+  .face-text strong {
+    display: block;
+    font-family: var(--font-heading);
+    font-size: 1.35rem;
+    text-transform: uppercase;
+    color: var(--color-forest);
+  }
+  .face-btn {
+    cursor: pointer;
+  }
+  .face-btn:focus-within {
+    outline: 3px solid #08627e;
+    outline-offset: 2px;
+  }
+  .face-search[aria-busy='true'] .face-btn {
+    opacity: 0.55;
+    pointer-events: none;
+  }
+  .face-status {
+    font-weight: 600;
+    color: var(--color-forest);
+  }
+  .face-clear {
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    color: var(--color-forest);
+    cursor: pointer;
+  }
+</style>

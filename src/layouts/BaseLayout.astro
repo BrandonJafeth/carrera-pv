@@ -100,6 +100,12 @@ const appleIcon = cld(site.logo, 'c_pad,b_rgb:F8F5E7,w_180,h_180,f_png')
     <script is:inline>
       document.documentElement.classList.add('js')
     </script>
+    <!-- "Atrás" con una foto abierta: debe registrarse ANTES que el ClientRouter, que si no recarga la página -->
+    <script is:inline>
+      window.addEventListener('popstate', function (e) {
+        if (window.pvPopstate && window.pvPopstate(e)) e.stopImmediatePropagation()
+      })
+    </script>
     <ClientRouter />
     <slot name="head" />
   </head>

@@ -25,6 +25,16 @@ Todo el contenido factual vive en `src/data/`; las páginas no repiten datos.
 - `route/pois.ts`: puntos de interés del mapa (salida, hidratación, desayuno…).
 - `site-url.mjs`: dominio público (canonical, sitemap, Open Graph). `public/robots.txt` también lo menciona.
 
+## Buscar fotos con selfie
+
+En `/galeria` cada persona puede buscar sus fotos: la selfie se compara en su teléfono (no se envía a ningún servidor) contra `public/rostros.json`.
+
+**Cada vez que se agreguen fotos:** `npm run rostros` y sube el `rostros.json` actualizado (solo procesa las nuevas; `-- --todo` rehace todas, unos 20 min).
+
+- Solo se reconocen caras de al menos 90 px en el original: las fotos del recorrido con corredores lejos no salen en la búsqueda.
+- `rostros.json` es público y contiene rasgos faciales de quienes aparecen en las fotos. Si alguien pide salir, borra sus entradas.
+- Modelos en `public/modelos/rostros/` (unos 7 MB, se descargan solo al usar el botón).
+
 ## La ruta
 
 El sitio publica el recorrido completo de 7 km, grabado con un reloj Garmin el 19 de diciembre de 2026. Con `route.ready: false`, `/ruta` vuelve al aviso «ruta por confirmar» y MapLibre no se descarga. **No publiques la ruta de ejemplo (`_ejemplo.gpx`).**

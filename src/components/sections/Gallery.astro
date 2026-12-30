@@ -204,7 +204,10 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
       const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"][data-year]')]
       const panel = root.querySelector<HTMLElement>('[data-panel]')!
       const grid = root.querySelector<HTMLElement>('ul.jg')!
+      let year0 = tabs.find((t) => t.getAttribute('aria-selected') === 'true')?.dataset.year
       const selectYear = (year: string, focusTab = false) => {
+        year0 = year
+        root.dispatchEvent(new Event('pv:solo-fin'))
         tabs.forEach((tab) => {
           const on = tab.dataset.year === year
           tab.setAttribute('aria-selected', String(on))
@@ -222,6 +225,25 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
         grid.hidden = shown === 0
         root.querySelectorAll<HTMLElement>('[data-empty-for]').forEach((el) => (el.hidden = el.dataset.emptyFor !== year))
       }
+      // Resultados de la búsqueda por selfie (FaceSearch.astro): solo esas fotos, de cualquier año
+      root.addEventListener(
+        'pv:solo',
+        (e) => {
+          const srcs = (e as CustomEvent<string[] | null>).detail
+          if (!srcs) {
+            if (year0 && tabs.length) selectYear(year0)
+            return
+          }
+          const wanted = new Set(srcs)
+          tabs.forEach((tab) => tab.setAttribute('aria-selected', 'false'))
+          root.querySelectorAll<HTMLElement>('li[data-edition]').forEach((li) => {
+            li.hidden = !wanted.has(li.querySelector<HTMLElement>('[data-lb-item]')!.dataset.src!)
+          })
+          grid.hidden = false
+          root.querySelectorAll<HTMLElement>('[data-empty-for]').forEach((el) => (el.hidden = true))
+        },
+        { signal },
+      )
       root.addEventListener(
         'keydown',
         (e) => {
@@ -263,30 +285,34 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
       let pswp: PhotoSwipe | null = null
 
       /* Botón "atrás" (Android, gesto de iOS, navegador): cierra la foto en vez de salir de la galería.
-         Se agrega una entrada al historial al abrir. El listener va en captura para correr antes que
-         el ClientRouter de Astro y frenar el evento: si no, Astro recargaría la página. */
+         Se agrega una entrada al historial al abrir. Quien escucha es el script de BaseLayout, registrado
+         antes que el ClientRouter de Astro; si devuelve true, Astro no se entera y no recarga la página. */
       const histKey = `pv-lb-${root.dataset.gallery}`
       let ownEntry = false
       let swallowNext = false
-      window.addEventListener(
-        'popstate',
-        (e) => {
-          if (swallowNext) {
-            swallowNext = false
-            e.stopImmediatePropagation()
-          } else if (ownEntry) {
-            ownEntry = false
-            e.stopImmediatePropagation()
-            pswp?.close()
-          } else if ((e.state as Record<string, unknown> | null)?.[histKey]) {
-            // "adelante" hacia una foto ya cerrada: volver sin reabrir
-            e.stopImmediatePropagation()
-            swallowNext = true
-            history.back()
-          }
-        },
-        { capture: true, signal },
-      )
+      const onPopstate = (e: PopStateEvent) => {
+        if (swallowNext) {
+          swallowNext = false
+          return true
+        }
+        if (ownEntry) {
+          ownEntry = false
+          pswp?.close()
+          return true
+        }
+        if ((e.state as Record<string, unknown> | null)?.[histKey]) {
+          // "adelante" hacia una foto ya cerrada: volver sin reabrir
+          swallowNext = true
+          history.back()
+          return true
+        }
+        return false
+      }
+      const win = window as unknown as { pvPopstate?: typeof onPopstate }
+      win.pvPopstate = onPopstate
+      signal.addEventListener('abort', () => {
+        if (win.pvPopstate === onPopstate) delete win.pvPopstate
+      })
 
       const open = (b: HTMLButtonElement) => {
         if (pswp) return

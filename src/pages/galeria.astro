@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 import PageHero from '../components/sections/PageHero.astro'
 import Gallery from '../components/sections/Gallery.astro'
 import CtaBanner from '../components/sections/CtaBanner.astro'
+import FaceSearch from '../components/sections/FaceSearch.astro'
 import { gallery } from '../data/gallery'
 
 const has2026 = gallery.some((g) => g.edition === '2026')
@@ -22,6 +23,7 @@ const has2026 = gallery.some((g) => g.edition === '2026')
   />
   <section class="bg-background px-3 py-14 sm:px-6 md:py-20" aria-label="Fotos por edición">
     <div class="mx-auto max-w-7xl">
+      <FaceSearch target="full" />
       <Gallery filters id="full" />
     </div>
   </section>

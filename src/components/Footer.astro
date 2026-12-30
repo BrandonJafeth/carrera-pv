@@ -32,7 +32,7 @@ const devLogo =
           </span>
         </a>
         <p class="mt-5 max-w-sm text-sm leading-relaxed text-cream/75 md:mt-6">
-          {site.event.dateLong}. {site.event.place}, {site.event.region}.
+          {site.event.finished ? 'Corrida el 27 de diciembre de 2026' : site.event.dateLong}. {site.event.place}, {site.event.region}.
         </p>
         <a
           href={site.social.instagram.url}
@@ -97,9 +97,11 @@ const devLogo =
             ))
           }
         </ul>
-        <p class="mt-4 text-sm text-cream/75">
-          SINPE Móvil <span class="font-semibold tabular-nums text-cream">{site.sinpe.number}</span> · {site.sinpe.holder}
-        </p>
+        {!site.event.finished && (
+          <p class="mt-4 text-sm text-cream/75">
+            SINPE Móvil <span class="font-semibold tabular-nums text-cream">{site.sinpe.number}</span> · {site.sinpe.holder}
+          </p>
+        )}
       </div>
     </div>
 
@@ -127,7 +129,7 @@ const devLogo =
       class="mt-6 grid gap-x-6 gap-y-3 border-t border-cream/12 pt-6 text-xs leading-relaxed text-cream/65 lg:flex lg:flex-wrap lg:items-center lg:justify-between"
     >
       <span>&copy; {year} {site.name}</span>
-      <span>{site.heroImage.credit} · Mapas © colaboradores de OpenStreetMap</span>
+      <span>{site.event.finished ? 'Fotos: Scarleth Arce y Obregon Photo' : site.heroImage.credit} · Mapas © colaboradores de OpenStreetMap</span>
       <span class="flex flex-wrap items-center gap-x-2 gap-y-1">
         Desarrollado por
         <a

@@ -7,31 +7,58 @@ import Packages from '../components/sections/Packages.astro'
 import Payment from '../components/sections/Payment.astro'
 import Contact from '../components/sections/Contact.astro'
 import Sponsors from '../components/sections/Sponsors.astro'
+import Icon from '../components/ui/Icon.astro'
 
 // En esta página los botones de los paquetes bajan al paso de pago
 const planesAqui = plans.map((p) => ({ ...p, button: { ...p.button, href: '#pago' } }))
+// Con la carrera ya corrida no se cobra: la dirección sigue viva porque se compartió por WhatsApp
+const closed = site.event.finished
 ---
 
 <BaseLayout
-  title="Inscripciones 2026"
-  description="Inscripciones abiertas para la Carrera y Caminata Pueblo Viejo 2026 en Nicoya: paga por SINPE Móvil al 8510-4928 y completa el formulario. Desde ₡10 000."
+  title={closed ? 'Inscripciones cerradas' : 'Inscripciones 2026'}
+  description={closed
+    ? 'Las inscripciones de la Carrera y Caminata Pueblo Viejo 2026 ya cerraron. Busca tus fotos y sigue a la carrera en Instagram.'
+    : 'Inscripciones abiertas para la Carrera y Caminata Pueblo Viejo 2026 en Nicoya: paga por SINPE Móvil al 8510-4928 y completa el formulario. Desde ₡10 000.'}
+  noIndex={closed}
 >
-  <PageHero
-    eyebrow="INSCRIPCIONES ABIERTAS"
-    heading="INSCRÍBETE"
-    subtext="Elige tu paquete, paga por SINPE Móvil y completa el formulario."
-  />
-  <Packages eyebrow="INVERSIÓN" heading="ELIGE TU PAQUETE" plans={planesAqui} note={`Pago por SINPE Móvil al ${site.sinpe.number} (${site.sinpe.holder}).`} />
-  <div id="pago">
-    <Payment
-      sinpeTitle="1. Paga por SINPE Móvil"
-      sinpeName={`A nombre de ${site.sinpe.holder}`}
-      formTitle="2. Completa el formulario"
-      formText="Llena tus datos para confirmar tu inscripción."
-      formButton="Abrir formulario de inscripción"
-      formNote="El formulario se abre en Google Forms."
-    />
-  </div>
-  <Contact heading="¿TIENES DUDAS?" subtext="Escríbenos o llámanos." />
-  <Sponsors compact />
+  {closed ? (
+    <Fragment>
+      <PageHero
+        heading="INSCRIPCIONES CERRADAS"
+        subtext="La carrera se corrió el 27 de diciembre de 2026. No hagas pagos: la próxima fecha la avisamos en Instagram."
+      />
+      <div class="flex flex-col items-center justify-center gap-3 bg-background px-5 pt-16 sm:flex-row">
+        <a href="/galeria/#buscar" class="btn btn-gold w-full px-8 py-4 text-base sm:w-auto">
+          Buscar mis fotos <Icon name="arrow-up-right" class="arrow" />
+        </a>
+        <a href={site.social.instagram.url} target="_blank" rel="noopener" class="btn btn-forest w-full px-8 py-4 text-base sm:w-auto">
+          <Icon name="instagram" /> Seguir en Instagram
+        </a>
+      </div>
+      <Contact heading="¿TIENES DUDAS?" subtext="Escríbenos o llámanos." />
+      <Sponsors compact />
+    </Fragment>
+  ) : (
+    <Fragment>
+      <PageHero
+        eyebrow="INSCRIPCIONES ABIERTAS"
+        heading="INSCRÍBETE"
+        subtext="Elige tu paquete, paga por SINPE Móvil y completa el formulario."
+      />
+      <Packages eyebrow="INVERSIÓN" heading="ELIGE TU PAQUETE" plans={planesAqui} note={`Pago por SINPE Móvil al ${site.sinpe.number} (${site.sinpe.holder}).`} />
+      <div id="pago">
+        <Payment
+          sinpeTitle="1. Paga por SINPE Móvil"
+          sinpeName={`A nombre de ${site.sinpe.holder}`}
+          formTitle="2. Completa el formulario"
+          formText="Llena tus datos para confirmar tu inscripción."
+          formButton="Abrir formulario de inscripción"
+          formNote="El formulario se abre en Google Forms."
+        />
+      </div>
+      <Contact heading="¿TIENES DUDAS?" subtext="Escríbenos o llámanos." />
+      <Sponsors compact />
+    </Fragment>
+  )}
 </BaseLayout>

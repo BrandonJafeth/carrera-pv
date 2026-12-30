@@ -32,8 +32,11 @@ export const site = {
     'Carrera Atlética Pueblo Viejo',
     'Caminata Pueblo Viejo Nicoya',
   ],
-  description:
-    'Carrera y caminata de 7 km en Pueblo Viejo, Nicoya, Guanacaste. Domingo 27 de diciembre de 2026, 7:00 a. m. Inscríbete desde ₡10 000.',
+  get description() {
+    return this.event.finished
+      ? 'Carrera y caminata de 7 km en Pueblo Viejo, Nicoya, Guanacaste. Así se vivió el 27 de diciembre de 2026: busca tus fotos y mira la ruta.'
+      : 'Carrera y caminata de 7 km en Pueblo Viejo, Nicoya, Guanacaste. Domingo 27 de diciembre de 2026, 7:00 a. m. Inscríbete desde ₡10 000.'
+  },
   locale: 'es-CR',
 
   logo: `${CLD}/v1797345183/Logo_Carrera_y_Caminata_Pueblo_Viejo_mmnigp.png`,
@@ -57,12 +60,29 @@ export const site = {
     height: 1086,
     alt: 'Camiseta oficial vista de frente y de espalda: tela negra con curvas de nivel en dorado y azul, el texto “Carrera de montaña Pueblo Viejo” en el pecho y los logos de los patrocinadores',
   },
-  /** Open Graph: la foto del hero recortada a 1200×630. */
+  /** Portada después de la carrera (foto de la edición 2026). */
+  recapImage: {
+    src: `${CLD}/v1798667078/17_lm103t.jpg`,
+    width: 1920,
+    height: 1274,
+    alt: 'Corredor de camiseta azul y verde, con gafas de sol y dorsal, corre por la calle en la mañana de la carrera',
+    credit: 'Foto: Scarleth Arce',
+  },
+  /** La foto que representa al sitio: la de este año cuando ya se corrió. */
+  get coverImage() {
+    return this.event.finished ? this.recapImage : this.heroImage
+  },
+  /** Open Graph: la portada recortada a 1200×630. */
   get ogImage() {
-    return cld(this.heroImage.src, 'c_fill,g_auto,w_1200,h_630,f_jpg,q_auto')
+    return cld(this.coverImage.src, 'c_fill,g_auto,w_1200,h_630,f_jpg,q_auto')
   },
 
   event: {
+    /**
+     * true = la carrera ya se corrió: la portada muestra «Así se vivió», se cierran las inscripciones
+     * y el botón principal lleva a buscar fotos. Para anunciar la próxima edición: actualizar fechas y precios, y poner false.
+     */
+    finished: true as boolean,
     distance: '7 KM',
     distanceKm: 7,
     startISO: '2026-12-27T07:00:00-06:00',
@@ -176,7 +196,12 @@ export const site = {
     { label: 'La ruta', href: '/ruta' },
     { label: 'Galería', href: '/galeria' },
   ],
-  cta: { label: 'Inscríbete', href: '/inscribete' },
+  /** Botón principal (barra y pie). */
+  get cta() {
+    return this.event.finished
+      ? { label: 'Mis fotos', href: '/galeria/#buscar' }
+      : { label: 'Inscríbete', href: '/inscribete' }
+  },
 }
 
 export type Site = typeof site

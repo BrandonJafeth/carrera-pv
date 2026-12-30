@@ -6,6 +6,7 @@ import ShareButton from '../components/ui/ShareButton.astro'
 import CtaBanner from '../components/sections/CtaBanner.astro'
 import FaceSearch from '../components/sections/FaceSearch.astro'
 import { gallery } from '../data/gallery'
+import { site } from '../data/site'
 
 const has2026 = gallery.some((g) => g.edition === '2026')
 ---
@@ -32,13 +33,24 @@ const has2026 = gallery.some((g) => g.edition === '2026')
           class="btn liquid-glass-strong px-6 py-3 text-sm text-forest"
         />
       </div>
-      <FaceSearch target="full" />
+      <div id="buscar">
+        <FaceSearch target="full" />
+      </div>
       <Gallery filters id="full" />
     </div>
   </section>
-  <CtaBanner
-    heading="LA PRÓXIMA FOTO ES TUYA"
-    subtext="27 de diciembre · 7:00 a. m. · Pueblo Viejo, Nicoya."
-    primary={{ label: 'Inscríbete ahora', href: '/inscribete' }}
-  />
+  {site.event.finished ? (
+    <CtaBanner
+      heading="NOS VEMOS EN LA PRÓXIMA"
+      subtext="Gracias por correr y caminar con nosotros. La próxima fecha la avisamos en Instagram."
+      primary={{ label: 'Volver al inicio', href: '/' }}
+      secondary={{ label: 'Seguir en Instagram', href: site.social.instagram.url, icon: 'instagram', external: true }}
+    />
+  ) : (
+    <CtaBanner
+      heading="LA PRÓXIMA FOTO ES TUYA"
+      subtext="27 de diciembre · 7:00 a. m. · Pueblo Viejo, Nicoya."
+      primary={{ label: 'Inscríbete ahora', href: '/inscribete' }}
+    />
+  )}
 </BaseLayout>

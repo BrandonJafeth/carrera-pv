@@ -31,7 +31,9 @@ const rules = [
     heading="7 KM POR PUEBLO VIEJO"
     subtext={
       ready
-        ? 'Recorre el mapa y revisa la altimetría antes del domingo.'
+        ? site.event.finished
+          ? 'El recorrido que corrimos y caminamos el 27 de diciembre, con su altimetría.'
+          : 'Recorre el mapa y revisa la altimetría antes del domingo.'
         : 'Estamos terminando de trazar el recorrido. Mientras tanto, mira la ruta en video y repasa el reglamento.'
     }
     breadcrumb={[{ label: 'Inicio', href: '/' }, { label: 'La ruta' }]}
@@ -74,12 +76,22 @@ const rules = [
 
   {ready && <PoiList heading="PUNTOS CLAVE" />}
 
-  <FeaturesGrid eyebrow="ANTES DE SALIR" heading="REGLAMENTO BÁSICO" items={rules} layout="signs" id="reglamento-title" />
+  {!site.event.finished && (
+    <FeaturesGrid eyebrow="ANTES DE SALIR" heading="REGLAMENTO BÁSICO" items={rules} layout="signs" id="reglamento-title" />
+  )}
 
-  <CtaBanner
-    eyebrow="¿YA CONOCES LA RUTA?"
-    heading="AHORA SOLO FALTAS TÚ"
-    subtext="Inscríbete y prepárate para el 27 de diciembre."
-    primary={{ label: 'Inscríbete ahora', href: '/inscribete' }}
-  />
+  {site.event.finished ? (
+    <CtaBanner
+      heading="¿CORRISTE ESTA RUTA?"
+      subtext="Tómate una selfie y busca en qué fotos sales."
+      primary={{ label: 'Buscar mis fotos', href: '/galeria/#buscar' }}
+    />
+  ) : (
+    <CtaBanner
+      eyebrow="¿YA CONOCES LA RUTA?"
+      heading="AHORA SOLO FALTAS TÚ"
+      subtext="Inscríbete y prepárate para el 27 de diciembre."
+      primary={{ label: 'Inscríbete ahora', href: '/inscribete' }}
+    />
+  )}
 </BaseLayout>

@@ -248,13 +248,13 @@
   }
 }
 
-/* Reveal: el contenido es visible por defecto; solo se oculta si JS está activo */
+/* Reveal: parte de un estado que ya se ve, para que al deslizar rápido no queden huecos en blanco */
 .js .reveal {
-  opacity: 0;
-  transform: translateY(22px);
+  opacity: 0.35;
+  transform: translateY(14px);
   transition:
-    opacity 0.75s var(--ease-out-expo) var(--d, 0s),
-    transform 0.75s var(--ease-out-expo) var(--d, 0s);
+    opacity 0.45s var(--ease-out-expo) var(--d, 0s),
+    transform 0.55s var(--ease-out-expo) var(--d, 0s);
 }
 .js .reveal.visible {
   opacity: 1;

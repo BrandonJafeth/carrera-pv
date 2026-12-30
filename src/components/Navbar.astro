@@ -100,7 +100,7 @@ const logo2x = cld(site.logo, 'f_auto,q_auto,w_240')
       }
     </ul>
     <div class="mt-2 border-t border-olive/20 px-4 pb-1 pt-4 text-sm text-foreground/70">
-      {site.event.dateLong}
+      {site.event.finished ? 'Gracias por acompañarnos el 27 de diciembre' : site.event.dateLong}
     </div>
   </div>
 </header>
@@ -146,6 +146,8 @@ const logo2x = cld(site.logo, 'f_auto,q_auto,w_240')
 
     // Over dark (.section-dark) bands the light glass turns into a grey slab; make it denser there.
     const probe = () => {
+      // en el celular la barra es sólida: no hace falta medir qué hay detrás en cada fotograma
+      if (window.innerWidth < 768) return
       const r = nav.getBoundingClientRect()
       const y = r.top + r.height / 2
       const hit = document.elementsFromPoint(window.innerWidth / 2, y).find((el) => !nav.contains(el))
@@ -173,9 +175,8 @@ const logo2x = cld(site.logo, 'f_auto,q_auto,w_240')
     .nav-bar {
       padding-top: calc(0.5rem + env(safe-area-inset-top));
       padding-bottom: 0.5rem;
-      background: rgba(250, 248, 236, 0.94);
-      backdrop-filter: blur(14px) saturate(160%);
-      -webkit-backdrop-filter: blur(14px) saturate(160%);
+      /* casi opaca y sin backdrop-filter: desenfocar aquí costaba fotogramas al deslizar */
+      background: rgba(250, 248, 236, 0.97);
       box-shadow:
         0 1px 0 hsl(80 27% 32% / 0.16),
         0 10px 24px -14px rgba(23, 61, 41, 0.45);

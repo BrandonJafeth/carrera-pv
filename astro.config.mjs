@@ -3,6 +3,7 @@ import sitemap from '@astrojs/sitemap'
 import tailwindcss from '@tailwindcss/vite'
 import { SITE_URL } from './src/data/site-url.mjs'
 import { gallery } from './src/data/gallery'
+import { site } from './src/data/site'
 
 // Fotos que el sitemap declara en /galeria/ para Google Imágenes
 const galleryImages = gallery
@@ -17,7 +18,11 @@ export default defineConfig({
   integrations: [
     sitemap({
       // /foto/* va con noindex: se comparte, pero no se lista
-      filter: (page) => !page.includes('/404') && !page.includes('/foto/'),
+      filter: (page) =>
+        !page.includes('/404') &&
+        !page.includes('/foto/') &&
+        // con las inscripciones cerradas, /inscribete va con noindex
+        !(site.event.finished && page.includes('/inscribete')),
       serialize: (item) => (item.url.endsWith('/galeria/') ? { ...item, img: galleryImages } : item),
     }),
   ],

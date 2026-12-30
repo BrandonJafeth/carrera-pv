@@ -19,6 +19,7 @@ Stack: Astro 7 · Tailwind CSS 4 (`@tailwindcss/vite`, tokens en `@theme`) · Ma
 Todo el contenido factual vive en `src/data/`; las páginas no repiten datos.
 
 - `site.ts`: fecha y hora, precios, SINPE, URL del formulario, contactos, Instagram, reel, imagen del hero, estado de la ruta.
+- `site.ts` → `event.finished`: `true` cuando la carrera ya se corrió. La portada muestra «Gracias, Pueblo Viejo» con fotos de la edición (`components/home/PostRaceHome.astro`), se cierran inscripciones y pagos, y el botón principal lleva a buscar fotos. Para la próxima edición: actualizar fechas y precios y ponerlo en `false` (vuelve `PreRaceHome.astro`).
 - `gallery.ts`: fotos (URL de Cloudinary, `width`/`height` reales, `alt`, `edition: '2025' | '2026'`). En `/galeria` cada año es una pestaña; mientras 2026 no tenga fotos muestra «Esperando la salida» (y «Revelando las fotos» después del 27 de diciembre). `home: true` marca las 6 que salen en la portada. Las transformaciones (`f_auto,q_auto,w_…`) se agregan solas con `cld()`; pega la URL original.
 - `packages.ts`: qué incluye cada paquete.
 - `sponsors.ts`: patrocinadores (agrega `logo` cuando existan logos).

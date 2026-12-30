@@ -73,6 +73,8 @@ type TagEdition = {
   tag: string
   fallbackAlt: string
   pick?: [publicId: string, alt: string][]
+  /** Sin `pick`: texto alternativo para algunas fotos (las demás usan el de Cloudinary o `fallbackAlt`). */
+  alts?: Record<string, string>
 }
 type ListResource = {
   public_id: string
@@ -119,6 +121,24 @@ const tagEditions: TagEdition[] = [
     edition: '2026',
     tag: 'galeria-2026',
     fallbackAlt: 'Recorrido de la edición 2026 en Pueblo Viejo · © Scarleth Arce',
+    alts: {
+      '11_pm5a5j': 'Corredores esperan la salida junto a la plaza, con la iglesia al fondo',
+      '16_ghiibs': 'Dos participantes sentadas a la orilla de la plaza antes de la salida',
+      '7_xrmkd1': 'Corredor con el dorsal 98 sonríe antes de salir',
+      '5_j5cw2i': 'Participante con el dorsal 95 conversa con el grupo antes de la salida',
+      '17_lm103t': 'Corredor de camiseta azul y verde trota con su dorsal por la calle',
+      '19_tfqdme': 'Dos participantes con canguro verde caminan hacia la salida',
+      'WhatsApp_Image_2026-12-27_at_8.19.06_AM_1_s9kumh': 'Grupo de participantes avanza por un camino de tierra con un cerro al fondo',
+      'WhatsApp_Image_2026-12-27_at_8.13.08_AM_l0jrfy': 'Dos corredoras avanzan por el camino junto a un árbol grande',
+      'WhatsApp_Image_2026-12-27_at_8.15.18_AM_3_rkcni5': 'Corredora pasa por un camino de tierra bajo una hilera de árboles',
+      'WhatsApp_Image_2026-12-27_at_8.08.17_AM_dyss9d': 'Dos corredores avanzan junto a una cerca, con el cerro al fondo',
+      'WhatsApp_Image_2026-12-27_at_8.08.16_AM_2_z9ynzt': 'Corredora de gorra celeste pasa por un potrero a la sombra',
+      'WhatsApp_Image_2026-12-27_at_8.08.16_AM_6_zgnz7j': 'Dos corredores saludan a la cámara mientras pasan junto a un potrero, con un cerro al fondo',
+      '29_acf60o': 'Potrero verde y los cerros de Pueblo Viejo bajo un cielo despejado',
+      '25_ntc2zi': 'Un árbol grande en medio de un potrero, al pie del cerro',
+      '24_os7oyc': 'Camino de tierra entre zacate alto que entra al bosque',
+      '26_oi64fq': 'Potrero dorado al pie de una montaña verde',
+    },
   },
 ]
 
@@ -150,7 +170,7 @@ async function loadTag(t: TagEdition): Promise<GalleryItem[]> {
   }
   return resources
     .sort((a, b) => a.public_id.localeCompare(b.public_id))
-    .map((r) => toItem(r, r.context?.custom?.alt ?? t.fallbackAlt))
+    .map((r) => toItem(r, t.alts?.[r.public_id] ?? r.context?.custom?.alt ?? t.fallbackAlt))
 }
 
 // Se agregan al final: los índices de arriba (vista previa de Inicio) no cambian.

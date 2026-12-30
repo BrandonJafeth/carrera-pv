@@ -1,6 +1,6 @@
 ---
 import 'photoswipe/style.css'
-import { gallery, editions, photoPath, type GalleryItem } from '../../data/gallery'
+import { gallery, editions, photoId, photoPath, type GalleryItem } from '../../data/gallery'
 import { cld, site } from '../../data/site'
 import Icon from '../ui/Icon.astro'
 
@@ -10,9 +10,15 @@ interface Props {
   limit?: number
   filters?: boolean
   id?: string
+  /** Vista previa con fotos escogidas (códigos de `photoId`), en ese orden. */
+  ids?: string[]
 }
-const { preview = false, limit, filters = false, id = 'galeria' } = Astro.props
-let items: GalleryItem[] = preview ? gallery.filter((g) => g.home) : gallery
+const { preview = false, limit, filters = false, id = 'galeria', ids } = Astro.props
+let items: GalleryItem[] = ids
+  ? ids.flatMap((i) => gallery.find((g) => photoId(g) === i) ?? [])
+  : preview
+    ? gallery.filter((g) => g.home)
+    : gallery
 if (limit) items = items.slice(0, limit)
 const showFilters = filters && !preview
 const count = (e: GalleryItem['edition']) => gallery.filter((g) => g.edition === e).length
@@ -76,9 +82,11 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
               primera foto puede ser la tuya.
             </p>
             <div class="mt-7 flex flex-wrap items-center gap-3">
-              <a href={site.cta.href} class="btn btn-gold px-7 py-3.5 text-sm">
-                Inscríbete <Icon name="arrow-up-right" class="arrow" />
-              </a>
+              {!site.event.finished && (
+                <a href={site.cta.href} class="btn btn-gold px-7 py-3.5 text-sm">
+                  Inscríbete <Icon name="arrow-up-right" class="arrow" />
+                </a>
+              )}
               <button type="button" class="btn glass-dark-strong px-6 py-3.5 text-sm text-cream" data-goto-year={activeEd === e.id ? editions[0].id : activeEd}>
                 Ver fotos de {activeEd === e.id ? editions[0].id : activeEd}
               </button>
@@ -99,8 +107,8 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
     {
       items.map((it, i) => (
         <li
-          class="jg-item reveal"
-          style={`--ar:${(it.width / it.height).toFixed(4)};--d:${(i % 6) * 0.05}s`}
+          class="jg-item"
+          style={`--ar:${(it.width / it.height).toFixed(4)}`}
           data-edition={it.edition}
           hidden={showFilters && it.edition !== activeEd}
         >
@@ -122,7 +130,16 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
               srcset={[320, 480, 640, 960, 1280]
                 .map((w) => `${thumb(cover(it), w)} ${w}w`)
                 .join(', ')}
-              sizes={it.width > it.height ? '(min-width: 1024px) 34vw, (min-width: 768px) 45vw, 55vw' : '(min-width: 1024px) 18vw, (min-width: 768px) 25vw, 32vw'}
+              sizes={
+                // en los momentos de la portada la primera va a todo el ancho y en celular todas
+                ids
+                  ? i === 0
+                    ? '(min-width: 1024px) 66vw, 100vw'
+                    : '(min-width: 768px) 45vw, 100vw'
+                  : it.width > it.height
+                    ? '(min-width: 1024px) 34vw, (min-width: 768px) 45vw, 55vw'
+                    : '(min-width: 1024px) 18vw, (min-width: 768px) 25vw, 32vw'
+              }
               alt={it.alt}
               width={it.width}
               height={it.height}
@@ -316,13 +333,14 @@ const cover = (it: GalleryItem) => (it.type === 'video' ? (it.poster ?? it.src) 
         return false
       }
       const win = window as unknown as { pvPopstate?: typeof onPopstate }
-      win.pvPopstate = onPopstate
       signal.addEventListener('abort', () => {
         if (win.pvPopstate === onPopstate) delete win.pvPopstate
       })
 
       const open = (b: HTMLButtonElement) => {
         if (pswp) return
+        // con varias galerías en la página, "atrás" le toca a la que abrió el visor
+        win.pvPopstate = onPopstate
         const list = visible()
         const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
         const viewer = new PhotoSwipe({

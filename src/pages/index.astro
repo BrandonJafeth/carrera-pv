@@ -1,0 +1,10 @@
+---
+import { site } from '../data/site'
+import PreRaceHome from '../components/home/PreRaceHome.astro'
+import PostRaceHome from '../components/home/PostRaceHome.astro'
+
+// Antes de la carrera se vende la inscripción; después se cuenta cómo se vivió (site.event.finished)
+const Home = site.event.finished ? PostRaceHome : PreRaceHome
+---
+
+<Home />

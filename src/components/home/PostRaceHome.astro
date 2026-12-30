@@ -1,0 +1,367 @@
+---
+/**
+ * Portada después de la carrera: gracias, cómo se vivió la mañana (fotos reales de 2026) y buscar las propias.
+ * Se activa con `site.event.finished`.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import RouteDivider from '../sections/RouteDivider.astro'
+import RoutePreview from '../sections/RoutePreview.astro'
+import Gallery from '../sections/Gallery.astro'
+import Sponsors from '../sections/Sponsors.astro'
+import CtaBanner from '../sections/CtaBanner.astro'
+import SectionHeader from '../ui/SectionHeader.astro'
+import Icon from '../ui/Icon.astro'
+import { gallery, photoId } from '../../data/gallery'
+import { site, cld } from '../../data/site'
+
+const hero = site.recapImage
+const crop = 'c_crop,w_1274,h_1274,x_640,y_0' // cuadrado centrado en el corredor, para pantallas angostas
+const photos2026 = gallery.filter((g) => g.edition === '2026').length
+const available = new Set(gallery.map(photoId))
+
+// La mañana en tres momentos. Los códigos salen de la dirección de cada foto: /foto/2026-xxxxxx/
+const chapters = [
+  {
+    id: 'antes',
+    icon: 'flag',
+    title: 'Antes de la salida',
+    text: 'Sol bajo, dorsales puestos y el último rato de conversa en la plaza.',
+    ids: ['2026-pm5a5j', '2026-ghiibs', '2026-xrmkd1', '2026-j5cw2i', '2026-tfqdme'],
+  },
+  {
+    id: 'ruta-2026',
+    icon: 'route',
+    title: 'En la ruta',
+    text: 'Corriendo o caminando, cada quien a su ritmo por los caminos de Pueblo Viejo.',
+    ids: ['2026-s9kumh', '2026-l0jrfy', '2026-rkcni5', '2026-dyss9d', '2026-z9ynzt'],
+  },
+  {
+    id: 'paisaje',
+    icon: 'leaf',
+    title: 'El paisaje',
+    text: 'Potreros, camino de tierra y los cerros de Nicoya al fondo.',
+    ids: ['2026-acf60o', '2026-ntc2zi', '2026-os7oyc', '2026-oi64fq'],
+  },
+]
+  .map((c) => ({ ...c, ids: c.ids.filter((i) => available.has(i)) }))
+  // si Cloudinary no respondió en el build, el momento no se dibuja vacío
+  .filter((c) => c.ids.length > 0)
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SportsEvent',
+  name: site.name,
+  description: site.description,
+  sport: 'Running',
+  startDate: site.event.startISO,
+  endDate: site.event.endISO,
+  eventStatus: 'https://schema.org/EventScheduled',
+  eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+  image: [site.ogImage, hero.src],
+  url: site.url,
+  location: {
+    '@type': 'Place',
+    name: site.event.place,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: 'Pueblo Viejo',
+      addressLocality: 'Nicoya',
+      addressRegion: site.event.region,
+      addressCountry: site.event.country,
+    },
+    ...(site.event.start
+      ? { geo: { '@type': 'GeoCoordinates', latitude: site.event.start.lat, longitude: site.event.start.lng } }
+      : {}),
+  },
+  organizer: { '@type': 'Person', name: site.event.organizer, url: site.url },
+  inLanguage: site.locale,
+}
+---
+
+<BaseLayout
+  title="Inicio"
+  fullTitle="Carrera Pueblo Viejo 2026: fotos y así se vivió · Nicoya"
+  jsonLd={jsonLd}
+>
+  <section class="recap-hero section-dark relative isolate overflow-hidden" aria-labelledby="hero-title">
+    <picture class="recap-media">
+      <source
+        media="(max-width: 1023px)"
+        srcset={[480, 750, 1000, 1274].map((w) => `${cld(cld(hero.src, `f_auto,q_auto:best,c_limit,w_${w}`), crop)} ${w}w`).join(', ')}
+        sizes="100vw"
+        width="1274"
+        height="1274"
+      />
+      <img
+        src={cld(hero.src, 'f_auto,q_auto:best')}
+        alt={hero.alt}
+        width={hero.width}
+        height={hero.height}
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+      />
+    </picture>
+    <div class="recap-shade" aria-hidden="true"></div>
+
+    <div class="recap-copy mx-auto w-full max-w-7xl px-5 pb-10 sm:px-8 lg:px-16 lg:pb-16">
+      <div class="lg:max-w-[28rem] xl:max-w-[33rem]">
+        <p class="hero-in glass-dark inline-flex items-center gap-2.5 rounded-full p-1 pr-4" style="--d:0s">
+          <span class="whitespace-nowrap rounded-full bg-cream px-3 py-1 font-heading text-sm font-bold tracking-wider text-forest">
+            {site.event.distance}
+          </span>
+          <span class="text-xs font-medium text-cream/85 sm:text-[0.8rem]">27 dic 2026 · Nicoya</span>
+        </p>
+
+        <h1 id="hero-title" class="mt-5 font-heading font-bold uppercase">
+          <span class="hero-in block text-[clamp(4rem,21vw,9rem)] leading-[0.88] text-cream lg:text-[clamp(5rem,10vw,9rem)]" style="--d:.12s">Gracias,</span>
+          <span class="hero-in mt-1 block text-[clamp(2.4rem,12vw,4.75rem)] leading-[0.95] text-accent lg:text-[clamp(3rem,6.2vw,4.75rem)]" style="--d:.24s">
+            Pueblo Viejo
+          </span>
+        </h1>
+
+        <p class="hero-in mt-5 max-w-md text-base font-medium leading-relaxed text-cream/90 md:text-lg" style="--d:.4s">
+          Corrimos y caminamos los 7 km por los caminos del pueblo. Así quedó la mañana.
+        </p>
+
+        <div class="hero-in mt-7 flex flex-col gap-3 sm:flex-row" style="--d:.55s">
+          <a href="/galeria/#buscar" class="btn btn-gold px-6 py-4 text-[0.95rem] lg:px-5 lg:text-[0.875rem] xl:px-6 xl:text-[0.95rem]">
+            Buscar mis fotos
+            <Icon name="arrow-up-right" class="arrow" />
+          </a>
+          <a href="/galeria/" class="btn glass-dark-strong px-6 py-4 text-[0.95rem] text-cream hover:bg-cream/15 lg:px-5 lg:text-[0.875rem] xl:px-6 xl:text-[0.95rem]">
+            {photos2026 > 0 ? `Ver las ${photos2026} fotos` : 'Ver la galería'}
+            <Icon name="camera" />
+          </a>
+        </div>
+
+        <p class="mt-6 text-xs text-cream/80">{hero.credit}</p>
+      </div>
+    </div>
+  </section>
+
+  <RouteDivider id="home" />
+
+  {chapters.length > 0 && (
+    <section class="bg-background px-3 py-20 sm:px-6 md:py-28" aria-labelledby="recap-title">
+      <SectionHeader
+        heading="ASÍ SE VIVIÓ"
+        subtext="Toca cualquier foto para verla en grande, descargarla o compartirla."
+        id="recap-title"
+        class="px-2"
+      />
+      <ol class="mx-auto mt-14 max-w-7xl">
+        {chapters.map((c) => (
+          <li class="chapter">
+            <div class="chapter-head">
+              <span class="chapter-pin">
+                <Icon name={c.icon} class="size-5" />
+              </span>
+              <h3 class="font-heading text-3xl font-semibold uppercase leading-none lg:text-4xl">{c.title}</h3>
+              <p class="chapter-text text-[0.95rem] leading-relaxed text-foreground/75">{c.text}</p>
+            </div>
+            <div class="min-w-0">
+              <Gallery preview id={c.id} ids={c.ids} />
+            </div>
+          </li>
+        ))}
+      </ol>
+      <div class="reveal text-center">
+        <a href="/galeria/" class="btn btn-forest px-8 py-4 text-sm">
+          Ver todas las fotos
+          <Icon name="arrow-up-right" class="arrow" />
+        </a>
+        <p class="mt-4 text-sm text-foreground/70">También están las ediciones 2025 y 2019.</p>
+      </div>
+    </section>
+  )}
+
+  <RoutePreview
+    eyebrow="MAPA Y PERFIL"
+    heading="LOS 7 KM"
+    subtext="El recorrido que hicimos este año, con su altimetría."
+    subtextPending="Mira el recorrido en video."
+    button={{ label: 'Ver mapa completo', href: '/ruta' }}
+  />
+
+  <Sponsors
+    eyebrow="NOS ACOMPAÑAN"
+    heading="PATROCINADORES"
+    subtext="Gracias por hacerlo posible. Lo recaudado se invierte en mejoras para la comunidad de Pueblo Viejo."
+    class="bg-background"
+  />
+
+  <CtaBanner
+    heading="¿SALISTE EN LAS FOTOS?"
+    subtext="Tómate una selfie y te mostramos en cuáles sales. Se compara en tu teléfono: no se envía a ningún lado."
+    primary={{ label: 'Buscar mis fotos', href: '/galeria/#buscar' }}
+    secondary={{ label: 'Seguir en Instagram', href: site.social.instagram.url, icon: 'instagram', external: true }}
+  />
+</BaseLayout>
+
+<style>
+  /* Móvil: la foto arriba, limpia; el texto abajo sobre verde. Las caras no quedan tapadas. */
+  .recap-media {
+    display: block;
+    position: relative;
+  }
+  .recap-media img {
+    display: block;
+    width: 100%;
+    height: min(100vw, 56svh);
+    min-height: 18rem;
+    object-fit: cover;
+    object-position: 50% 25%;
+    animation: recap-zoom 12s var(--ease-out-expo) both;
+    /* la foto se funde con el verde: máscara en vez de un velo encima */
+    mask-image: linear-gradient(180deg, #000 82%, transparent);
+  }
+  .recap-shade {
+    display: none;
+  }
+  .recap-copy {
+    position: relative;
+    margin-top: -0.75rem;
+  }
+  /* `.btn` reparte el texto en líneas (text-wrap: balance); aquí cada botón va en una sola */
+  .recap-copy .btn {
+    text-wrap: nowrap;
+  }
+  /* Escritorio: foto a toda la sección; el texto en el potrero de la izquierda, los corredores libres */
+  @media (min-width: 1024px) {
+    .recap-hero {
+      display: flex;
+      align-items: flex-end;
+      min-height: min(94svh, 58rem);
+    }
+    .recap-media {
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+    }
+    .recap-media img {
+      height: 100%;
+      object-position: 20% 22%;
+      mask-image: none;
+    }
+    .recap-shade {
+      display: block;
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(90deg, rgba(23, 61, 41, 0.95) 0%, rgba(23, 61, 41, 0.82) 30%, rgba(23, 61, 41, 0.3) 48%, transparent 60%);
+    }
+    .recap-copy {
+      margin-top: 0;
+      padding-top: 8rem;
+    }
+  }
+  @keyframes recap-zoom {
+    from {
+      transform: scale(1.06);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .recap-media img {
+      animation: none;
+    }
+  }
+  /* El dorado llega hasta la mitad de la pantalla: cubre lo que ya se leyó */
+  @keyframes trail-fill {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+
+  /* ── La mañana como un recorrido: cada momento es un punto en el sendero ── */
+  .chapter {
+    position: relative;
+    display: grid;
+    gap: 1.5rem;
+    padding-bottom: 4rem;
+  }
+  .chapter-head {
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    column-gap: 0.9rem;
+    row-gap: 0.6rem;
+    align-items: center;
+    align-self: start;
+  }
+  .chapter-pin {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 9999px;
+    background: var(--color-forest);
+    color: var(--color-accent);
+    box-shadow:
+      0 0 0 2px var(--color-accent),
+      0 6px 14px -6px hsl(148 45% 10% / 0.6);
+  }
+  .chapter-text {
+    grid-column: 1 / -1;
+  }
+  /* La primera foto de cada momento manda; las demás la acompañan */
+  .chapter :global(.jg-item:first-child) {
+    flex-basis: 100%;
+  }
+  @media (min-width: 768px) {
+    .chapter :global(.jg) {
+      --rh: 13rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .chapter {
+      grid-template-columns: 18rem minmax(0, 1fr);
+      gap: 2.5rem;
+      padding-bottom: 5rem;
+    }
+    .chapter-head {
+      position: sticky;
+      top: 7.5rem;
+      z-index: 1;
+    }
+    /* Sendero: punteado, y encima el tramo dorado que avanza con la lectura */
+    .chapter::before,
+    .chapter::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: calc(1.375rem - 2.5px);
+      width: 5px;
+    }
+    .chapter::before {
+      background: radial-gradient(circle, hsl(80 27% 32% / 0.45) 2px, transparent 2.5px) 50% 0 / 5px 12px repeat-y;
+    }
+    .chapter:last-child::before,
+    .chapter:last-child::after {
+      bottom: 5rem;
+    }
+    /* Animación ligada al scroll en el compositor (sin JS). Donde no se soporta queda el punteado. */
+    @supports (animation-timeline: view()) {
+      .chapter {
+        view-timeline: --momento block;
+      }
+      .chapter::after {
+        background: var(--color-accent);
+        transform-origin: top;
+        /* en propiedades sueltas y con var(): el minificador las juntaba en `animation`, que el navegador rechaza */
+        --tl: --momento;
+        animation-name: trail-fill;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: var(--tl);
+        animation-range: cover 50vh cover calc(100% - 50vh); /* la punta dorada va a media pantalla */
+      }
+    }
+    .chapter-text {
+      grid-column: 2;
+    }
+  }
+</style>

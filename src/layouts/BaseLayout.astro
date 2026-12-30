@@ -16,7 +16,7 @@ interface Props {
   jsonLd?: Record<string, unknown> | Record<string, unknown>[]
 }
 
-const { title, description = site.description, ogImage = site.ogImage, ogImageAlt = site.heroImage.alt, noIndex = false, jsonLd } = Astro.props
+const { title, description = site.description, ogImage = site.ogImage, ogImageAlt = site.coverImage.alt, noIndex = false, jsonLd } = Astro.props
 const fullTitle = Astro.props.fullTitle ?? `${title} | ${site.name}`
 
 // Datos estructurados globales: nombre del sitio en Google y entidad del evento.
@@ -148,7 +148,7 @@ const appleIcon = cld(site.logo, 'c_pad,b_rgb:F8F5E7,w_180,h_180,f_png')
                 io?.unobserve(e.target)
               }
           },
-          { rootMargin: '0px 0px -8% 0px' },
+          { rootMargin: '0px 0px 6% 0px' }, // arranca justo antes de entrar a pantalla
         )
         els.forEach((el) => io!.observe(el))
       }
